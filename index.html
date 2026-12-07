@@ -130,15 +130,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   .pck{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:transparent;font-size:20px;font-weight:800;color:var(--bg);cursor:pointer}
   .pck.on{background:var(--em);border-color:var(--em)}
   .lang-ar .prow.nx .pn::after{content:'  •  القادمة'}
-  .pstrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:10px;text-align:center}
+  .pstrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin-inline:-8px;margin-top:10px;text-align:center}
   .pcol{border-radius:12px;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
-  .pcol .n{font-size:13px;color:var(--mute)}.pcol .t{font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
-  .pcol.nx{background:light-dark(#e3efe9,#1d4a3f)}.pcol.nx .n{color:var(--em);font-weight:700}
+  .pcol .n{font-size:clamp(13.5px,3.9vw,15px);font-weight:600;white-space:nowrap;color:var(--ink);letter-spacing:-.1px}.pcol .t{font-weight:500;font-variant-numeric:tabular-nums;font-size:clamp(14.5px,4.1vw,16px);color:var(--ink)}
+  .pcol.nx{background:light-dark(#e3efe9,#1d4a3f)}.pcol.nx .n,.pcol.nx .t{color:var(--em);font-weight:700}
   .pcol .pck{width:34px;height:34px;border-radius:50%;font-size:16px;margin-top:4px}
   #progCard[open] .chev{transform:rotate(180deg)}
   .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
   .ptile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:76px;padding:8px 4px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;text-align:center}
-  .ptile .n{font-size:14px;color:var(--mute);line-height:1.2}
+  .ptile .n{font-size:15px;font-weight:500;color:var(--ink);line-height:1.2}
   .ptile .c{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .ptile .pb{display:block;width:70%;height:4px;border-radius:4px;background:var(--line);margin-top:4px;overflow:hidden}.ptile .pb i{display:block;height:100%;background:var(--em)}
   .ptile.nx{background:light-dark(#e3efe9,#1d4a3f);border-color:var(--em)}.ptile.nx .n{color:var(--em);font-weight:700}
