@@ -110,6 +110,22 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   .key{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--mute)}
   .key i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-inline-end:4px}
   </style>
+  <style>
+  .pnext{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:4px;margin-bottom:6px}
+  .pnext b{font-size:24px;line-height:1.15}
+  .prow{display:grid;grid-template-columns:minmax(0,1fr) auto 48px;align-items:center;gap:10px;min-height:50px;border-top:1px solid var(--line)}
+  .prow .pt{font-variant-numeric:tabular-nums;font-weight:700;font-size:17px;white-space:nowrap}
+  .prow.nx{color:var(--em);font-weight:700}.prow.nx .pn::after{content:'  •  next';font-size:12px;color:var(--gold);font-weight:700}
+  .prow.past{color:var(--mute)}
+  .pck{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:transparent;font-size:20px;font-weight:800;color:var(--bg);cursor:pointer}
+  .pck.on{background:var(--em);border-color:var(--em)}
+  .lang-ar .prow.nx .pn::after{content:'  •  القادمة'}
+  .phead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  </style>
+  <div class="card" id="prayCard">
+    <div class="phead"><h2 style="font-size:20px">Prayer times</h2><button class="btn" id="pQibla">Qibla</button></div>
+    <div id="pBody"></div>
+  </div>
   <div class="card" id="upCard" style="display:none"><h2 style="font-size:20px">Coming up</h2>
     <div id="up" style="margin-top:6px"></div>
   </div>
@@ -279,6 +295,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </section>
 
 <section class="view" id="v-remind">
+  <div class="card" id="langCard" data-notr>
+    <h2 style="font-size:20px">Language · اللغة</h2>
+    <div class="trow" style="justify-content:flex-start;gap:8px;margin-top:8px"><button class="btn" id="lgEn" lang="en">English</button><button class="btn" id="lgAr" lang="ar">العربية</button></div>
+  </div>
   <div class="card">
     <h2 style="font-size:20px">Daily reminders</h2>
     <p class="mute">While the app is open, a reminder shows at each time you set. To get reminders when it is closed, set the same times as alarms on your phone.</p>
@@ -317,6 +337,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
     </ol>
     <p class="mute" style="margin-top:10px">Once installed, the app and all its audio work without internet.</p>
+  </div>
+  <div class="card" id="pSet">
+    <h2 style="font-size:20px">Prayer times settings</h2>
+    <p class="mute" style="margin:4px 0 10px">Calculated on this phone, no internet needed. Compare once with your local mosque and adjust the minutes if needed.</p>
+    <button class="btn pri" id="pGps">Use my location</button>
+    <p class="mute" id="pLocMsg" style="margin:6px 0 0"></p>
+    <label class="field" style="margin-top:10px">Or choose a city<select id="pCity" style="font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></select></label>
+    <label class="field" style="margin-top:10px">Calculation method<select id="pMeth" style="font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></select></label>
+    <label class="field" style="margin-top:10px">Asr<select id="pAsr" style="font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><option value="1">Standard (Shafi‘i, Maliki, Hanbali)</option><option value="2">Hanafi</option></select></label>
+    <div class="field" style="margin-top:12px">Adjust minutes (+ later, − earlier)</div>
+    <div id="pAdj" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px"></div>
+    <label style="display:flex;align-items:center;gap:10px;margin-top:12px;min-height:44px"><input type="checkbox" id="pAlert" style="width:22px;height:22px;accent-color:var(--em)"> Alert at each prayer time while the app is open</label>
   </div>
   <div class="card" id="saveCheck">
     <h2 style="font-size:20px">Saving check</h2>
@@ -419,6 +451,27 @@ nav.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1
   <div class="fo" id="fOf"></div>
   <div class="fh">Tap anywhere to count · screen stays on</div>
 </div>
+<style>
+.qib{position:fixed;inset:0;z-index:21;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0f3d33;color:#f6f1e7;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));text-align:center}
+.qib.on{display:flex}
+.qib .fx{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;min-height:44px;border:0;border-radius:999px;padding:0 16px;background:rgba(255,255,255,.15);color:#fff;font-weight:700}
+.dial{position:relative;width:min(300px,78vw);aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:radial-gradient(circle at 50% 45%,#16584a,#0b2f27)}
+.dial .rose{position:absolute;inset:0;transition:transform .15s linear}
+.dial .rose span{position:absolute;left:50%;top:8px;transform:translateX(-50%);font-weight:800;font-size:15px;opacity:.85}
+.dial .rose .k{position:absolute;left:50%;top:50%;width:4px;height:42%;margin-left:-2px;transform-origin:50% 0;background:linear-gradient(transparent,#e2b65a 30%);border-radius:4px}
+.dial .rose .kb{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#e2b65a}
+.dial .me{position:absolute;left:50%;top:-14px;margin-left:-10px;width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:16px solid #fff}
+.qib .qd{font-size:42px;font-weight:800;line-height:1}
+.qib .qbmsg{opacity:.85;max-width:420px;min-height:2.6em}
+.qib .btn{background:#e2b65a;color:#1b1407;border:0}
+</style>
+<div class="qib" id="qib" role="dialog" aria-label="Qibla direction">
+  <button class="fx" id="qX">Close</button>
+  <div class="qd" id="qDeg"></div>
+  <div class="dial"><div class="me"></div><div class="rose" id="qRose"><span>N</span><div class="k" id="qNeedle"></div><div class="kb"></div></div></div>
+  <div class="qbmsg" id="qMsg"></div>
+  <button class="btn" id="qStart">Start compass</button>
+</div>
 <nav class="tabs" id="tabs">
   <button class="on" data-v="today"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/></svg>Today</button>
   <button data-v="adhkar"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 1 0 6 9 7 7 0 1 1-6-9z"/></svg>Adhkar</button>
@@ -490,6 +543,7 @@ const DUAS = [
 ];
 const CATS=[['morning','Morning'],['evening','Evening'],['salah','After salah'],['daily','Daily'],['sleep','Before sleep']];
 const TAS=[['SubhanAllah','سُبْحَانَ اللَّهِ',33],['Alhamdulillah','الْحَمْدُ لِلَّهِ',33],['Allahu Akbar','اللَّهُ أَكْبَرُ',34],['Astaghfirullah','أَسْتَغْفِرُ اللَّهَ',100],['La ilaha illallah','لَا إِلَٰهَ إِلَّا اللَّهُ',100],['Salawat (as taught by the Prophet ﷺ)','اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ',100,'Salat al-Ibrahimiyyah · Bukhari'],['SubhanAllahi wa bihamdihi','سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',100]];
+const AR=(()=>{try{const v=localStorage.getItem('nur-lang');if(v)return v==='ar';return /^ar\b/i.test(navigator.language||'')}catch(e){return false}})(),LOC=AR?'ar-u-nu-latn':undefined;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -517,12 +571,12 @@ const inCat=cat=>{const l=DUAS.filter(d=>d.c.includes(cat)),o=ORDER[cat];return 
 function rollDay(){if(S.day!==today()){S.day=today();S.done={};S.fired={};save();return true}return false}
 rollDay();
 
-function streak(){const act=d=>{const h=S.hist[today(d)];return h&&(h.dh>0||h.pg>0||h.sr>0)};let n=0,d=new Date();if(!act(d))d.setDate(d.getDate()-1);while(act(d)){n++;d.setDate(d.getDate()-1)}return n}
+function streak(){const act=d=>{const h=S.hist[today(d)];return h&&(h.dh>0||h.pg>0||h.sr>0||h.pp>0)};let n=0,d=new Date();if(!act(d))d.setDate(d.getDate()-1);while(act(d)){n++;d.setDate(d.getDate()-1)}return n}
 function head(){const h=H();$('sDhikr').textContent=h.dh;$('sPages').textContent=h.pg;$('sStreak').textContent=streak();
  const hd=new Date();hd.setDate(hd.getDate()+(S.hadj||0));let ar='',en='';
- try{ar=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-arab',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(hd);en=new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(hd)}catch(e){}
+ try{ar=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-arab',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(hd);en=AR?'':new Intl.DateTimeFormat('en-GB-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(hd)}catch(e){}
  $('hijri').textContent=ar;
- $('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})+(en?' · '+en:'');
+ $('date').textContent=new Date().toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short',year:'numeric'})+(en?' · '+en:'');
  if($('hadjTxt'))$('hadjTxt').textContent=(S.hadj>0?'+':'')+(S.hadj||0)+' day'+(Math.abs(S.hadj||0)===1?'':'s')}
 
 function renderPlan(){
@@ -532,7 +586,7 @@ function renderPlan(){
  $('plan').innerHTML=rows.join('');
  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return [d,S.hist[today(d)]||{dh:0,pg:0}]});
  const mx=Math.max(100,...days.map(x=>x[1].dh));
- $('week').innerHTML=days.map(([d,h])=>`<div style="display:grid;grid-template-columns:44px minmax(0,1fr) 92px;gap:8px;align-items:center;margin:6px 0;font-size:14px"><span class="mute">${d.toLocaleDateString(undefined,{weekday:'short'})}</span><div class="bar" style="margin:0;height:10px"><i style="width:${h.dh/mx*100}%"></i></div><span style="text-align:right;white-space:nowrap">${h.dh} · ${h.pg}p</span></div>`).join('');
+ $('week').innerHTML=days.map(([d,h])=>`<div style="display:grid;grid-template-columns:44px minmax(0,1fr) 120px;gap:8px;align-items:center;margin:6px 0;font-size:14px"><span class="mute">${d.toLocaleDateString(LOC,{weekday:'short'})}</span><div class="bar" style="margin:0;height:10px"><i style="width:${h.dh/mx*100}%"></i></div><span style="text-align:right;white-space:nowrap">${h.dh} · ${h.pg}p${h.pp?' · '+h.pp+'/5':''}</span></div>`).join('');
 }
 
 const QREF={kursi:'2/255',quls:'112',rabbana:'2/201',baqarah:'2/285-286'};
@@ -659,7 +713,7 @@ function renderRems(){
  $('rems').innerHTML=S.rems.map((r,i)=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) 56px 44px;gap:6px;margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--line);align-items:center"><input aria-label="Reminder name" data-rl="${i}" value="${esc(r.l)}" style="grid-column:1/-1;font:inherit;font-size:16px;min-height:44px;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><input aria-label="Time" type="time" data-rt="${i}" value="${esc(r.t)}" style="font:inherit;font-size:16px;min-height:44px;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><button class="small" data-ron="${i}" aria-label="On or off" style="${r.on?'background:var(--em);color:var(--bg)':''}">${r.on?'On':'Off'}</button><button class="small" data-rdel="${i}" aria-label="Delete">✕</button></div>`).join('')||'<p class="mute">No reminders yet.</p>';
 }
 
-function all(){rollDay();head();renderPlan();renderDuas();renderTas();renderQuran();renderSur();renderAll();renderPos();renderRems();renderUp();renderCal();renderPlanK();save()}
+function all(){rollDay();head();try{renderPrayer();renderPset()}catch(e){console.error(e)}renderPlan();renderDuas();renderTas();renderQuran();renderSur();renderAll();renderPos();renderRems();renderUp();renderCal();renderPlanK();save()}
 
 function show(v){document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===(v==='reader'?'quran':v)));
  $('title').textContent=v==='reader'&&QD[curSur]?'Surah '+QD[curSur].en:{today:'Today',adhkar:'Adhkar',tasbeeh:'Tasbeeh',quran:'Quran',remind:'Reminders'}[v];document.querySelector('.top').classList.toggle('compact',v!=='today');renderDuas();scrollTo(0,0)}
@@ -760,12 +814,12 @@ $('bRestore').addEventListener('click',()=>{const b=$('bRestore');if(b.dataset.c
 
 // ---- Hijri helpers & coming up ----
 const hParts=d=>{const x=new Date(d);x.setDate(x.getDate()+(S.hadj||0));try{const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(x);const g=t=>+(p.find(q=>q.type===t)||{}).value;return {d:g('day'),m:g('month'),y:parseInt((p.find(q=>q.type==='year')||{}).value)}}catch(e){return null}};
-const hMonth=d=>{const x=new Date(d);x.setDate(x.getDate()+(S.hadj||0));try{return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'long'}).format(x)}catch(e){return ''}};
+const hMonth=d=>{const x=new Date(d);x.setDate(x.getDate()+(S.hadj||0));try{return new Intl.DateTimeFormat(AR?'ar-SA-u-ca-islamic-umalqura':'en-u-ca-islamic-umalqura',{month:'long'}).format(x)}catch(e){return ''}};
 let upCache='';
 function renderUp(){const key=today()+'|'+(S.hadj||0);if(upCache===key)return;upCache=key;
  const t=new Date(),tm=new Date();tm.setDate(t.getDate()+1);const ht=hParts(t),hm=hParts(tm);const out=[];
  if(!ht||!hm){$('upCard').style.display='none';return}
- const wd=tm.toLocaleDateString(undefined,{weekday:'long'});
+ const wd=tm.toLocaleDateString(LOC,{weekday:'long'});
  if(ht.m===9)out.push(`Ramadan Mubarak · day ${ht.d} of Ramadan`);
  else{let n=0,x=new Date();for(;n<400;n++){x.setDate(x.getDate()+1);const p=hParts(x);if(p&&p.m===9&&p.d===1)break}if(n<120)out.push(`Ramadan begins in about ${n+1} days`)}
  if(ht.m===12&&ht.d<=10)out.push(`First ten days of Dhul Hijjah · day ${ht.d}`);
@@ -776,11 +830,11 @@ function renderUp(){const key=today()+'|'+(S.hadj||0);if(upCache===key)return;up
  if(t.getDay()===5)out.push('Today is Friday · read Surah Al-Kahf');
  $('up').innerHTML=out.map(s=>`<div class="up"><i></i><span>${esc(s)}</span></div>`).join('');$('upCard').style.display=out.length?'block':'none'}
 // ---- monthly calendar ----
-const HMS=['Muh.','Safar','Rab. I','Rab. II','Jum. I','Jum. II','Rajab','Sha‘b.','Ramad.','Shaw.','Dhu Q.','Dhu H.'];
+const HMS=AR?['محرم','صفر','ربيع ١','ربيع ٢','جمادى ١','جمادى ٢','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة']:['Muh.','Safar','Rab. I','Rab. II','Jum. I','Jum. II','Rajab','Sha‘b.','Ramad.','Shaw.','Dhu Q.','Dhu H.'];
 let calOff=0;
 function renderCal(){const b=new Date();b.setDate(1);b.setMonth(b.getMonth()+calOff);const y=b.getFullYear(),m=b.getMonth(),days=new Date(y,m+1,0).getDate();
- $('calT').textContent=b.toLocaleDateString(undefined,{month:'long',year:'numeric'});
- const lead=(b.getDay()+6)%7;const wk=['M','T','W','T','F','S','S'];const td=today();let cells=wk.map(w=>`<b>${w}</b>`);
+ $('calT').textContent=b.toLocaleDateString(LOC,{month:'long',year:'numeric'});
+ const lead=(b.getDay()+6)%7;const wk=AR?['ن','ث','ر','خ','ج','س','ح']:['M','T','W','T','F','S','S'];const td=today();let cells=wk.map(w=>`<b>${w}</b>`);
  for(let i=0;i<lead;i++)cells.push('<span class="x"></span>');
  const hs=new Set();for(let d=1;d<=days;d++){const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');const h=S.hist[k]||{};const a=(h.dh>0?1:0)+((h.pg>0||h.sr>0)?1:0);
   const dt=new Date(y,m,d,12),hp=hParts(dt),hm=hMonth(dt);if(hp)hs.add(hm+' '+hp.y);const hd=!hp?'':hp.d===1?`<small class="m1">${HMS[hp.m-1]||''}</small>`:`<small>${arNum(hp.d)}</small>`;
@@ -811,15 +865,249 @@ async function storageCheck(){let ok=false,why='';
  const inst=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
  const has=(()=>{try{return !!localStorage.getItem(KEY)}catch(e){return false}})();
  if(ok){$('scState').textContent='✓ Saving works on this phone';$('scState').style.color='var(--em)';
-  $('scInfo').textContent=(lastSaved?'Last saved at '+new Date(lastSaved).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'. ':'')+(has?'Your progress is stored. ':'')+(pers?'Data is '+pers+'. ':'')+(inst?'Running as the installed app.':'Running in the browser.')}
+  $('scInfo').textContent=(lastSaved?'Last saved at '+new Date(lastSaved).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'. ':'')+(has?'Your progress is stored. ':'')+(pers?'Data is '+pers+'. ':'')+(inst?'Running as the installed app.':'Running in the browser.')}
  else{$('scState').textContent='✗ This phone is blocking the app from saving';$('scState').style.color='#c8371e';
   $('scInfo').textContent='Your progress will reset when the app closes ('+why+'). On Android: open Chrome → ⋮ → Settings → Site settings → Third-party cookies / Cookies → allow, and check that this site is not blocked under “On-device site data”. Also turn off any “clear data on exit” or cleaner app for Chrome. Then close and reopen the app and tap Check again.'}
  return ok}
 $('scRun').addEventListener('click',()=>{storageCheck()});
+// Prayer time calculation (standard astronomical method, as used by PrayTimes.org and most prayer apps).
+// All on the phone: needs only the date, latitude/longitude and the time-zone offset.
+const PT = (() => {
+  const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+  const sin = d => Math.sin(rad(d)), cos = d => Math.cos(rad(d)), tan = d => Math.tan(rad(d));
+  const asin = x => deg(Math.asin(x)), acos = x => deg(Math.acos(x)), atan2 = (y, x) => deg(Math.atan2(y, x)), acot = x => deg(Math.atan(1 / x));
+  const fix = (a, b) => { a = a - b * Math.floor(a / b); return a < 0 ? a + b : a; };
+  // fajr / isha: degrees below horizon, or isha as minutes after maghrib ({min: n})
+  const METHODS = {
+    umm:     { name: 'Umm al-Qura (Makkah)', fajr: 18.5, isha: { min: 90 }, ramadanIsha: 120 },
+    gulf:    { name: 'Gulf region',          fajr: 19.5, isha: { min: 90 } },
+    kuwait:  { name: 'Kuwait',               fajr: 18,   isha: 17.5 },
+    qatar:   { name: 'Qatar',                fajr: 18,   isha: { min: 90 } },
+    uae:     { name: 'UAE (GAIAE)',          fajr: 18.2, isha: 18.2 },
+    mwl:     { name: 'Muslim World League',  fajr: 18,   isha: 17 },
+    egypt:   { name: 'Egyptian Authority',   fajr: 19.5, isha: 17.5 },
+    karachi: { name: 'Karachi (Pakistan, India)', fajr: 18, isha: 18 },
+    isna:    { name: 'ISNA (North America)', fajr: 15,   isha: 15 },
+  };
+  function julian(y, m, d) { if (m <= 2) { y -= 1; m += 12; } const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4); return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5; }
+  function sun(jd) {
+    const D = jd - 2451545.0, g = fix(357.529 + 0.98560028 * D, 360), q = fix(280.459 + 0.98564736 * D, 360);
+    const L = fix(q + 1.915 * sin(g) + 0.020 * sin(2 * g), 360), e = 23.439 - 0.00000036 * D;
+    const RA = atan2(cos(e) * sin(L), cos(L)) / 15;
+    return { decl: asin(sin(e) * sin(L)), eqt: q / 15 - fix(RA, 24) };
+  }
+  // times: {date: Date (local calendar day), lat, lng, tz (hours), method, asr: 1|2, adj: {fajr: min, …}}
+  function times({ y, m, d, lat, lng, tz, method = 'umm', asr = 1, adj = {}, ramadan = false }) {
+    const M = METHODS[method] || METHODS.mwl;
+    const jd = julian(y, m, d) - lng / (15 * 24);
+    const midDay = t => fix(12 - sun(jd + t).eqt, 24);
+    const angleTime = (angle, t, ccw) => {
+      const s = sun(jd + t), noon = midDay(t);
+      const x = (-sin(angle) - sin(s.decl) * sin(lat)) / (cos(s.decl) * cos(lat));
+      if (x < -1 || x > 1) return NaN;
+      const h = acos(x) / 15; return noon + (ccw ? -h : h);
+    };
+    const asrTime = (f, t) => { const s = sun(jd + t); return angleTime(-acot(f + tan(Math.abs(lat - s.decl))), t); };
+    let T = { fajr: 5, sunrise: 6, dhuhr: 12, asr: 13, maghrib: 18, isha: 18 };
+    for (let i = 0; i < 2; i++) {             // two passes, each starting from the previous estimate
+      const p = Object.fromEntries(Object.entries(T).map(([k, v]) => [k, v / 24]));
+      T = {
+        fajr: angleTime(M.fajr, p.fajr, true),
+        sunrise: angleTime(0.833, p.sunrise, true),
+        dhuhr: midDay(p.dhuhr),
+        asr: asrTime(asr, p.asr),
+        maghrib: angleTime(0.833, p.maghrib),
+        isha: typeof M.isha === 'number' ? angleTime(M.isha, p.isha) : NaN,
+      };
+    }
+    // Isha as minutes after Maghrib (Umm al-Qura: 120 in Ramadan)
+    if (typeof M.isha === 'object') T.isha = T.maghrib + ((ramadan && M.ramadanIsha) || M.isha.min) / 60;
+    // high latitudes: if the sun never reaches the angle, use the angle-based portion of the night
+    const night = fix(T.sunrise - T.maghrib, 24);
+    if (isNaN(T.fajr) || fix(T.sunrise - T.fajr, 24) > M.fajr / 60 * night) T.fajr = T.sunrise - M.fajr / 60 * night;
+    if (typeof M.isha === 'number' && (isNaN(T.isha) || fix(T.isha - T.maghrib, 24) > M.isha / 60 * night)) T.isha = T.maghrib + M.isha / 60 * night;
+    const out = {};
+    for (const k of Object.keys(T)) {
+      let h = T[k] + tz - lng / 15 + (adj[k] || 0) / 60;
+      out[k] = fix(h, 24);
+    }
+    return out;  // decimal hours, local time
+  }
+  const fmt = h => { if (isNaN(h)) return '--:--'; let mins = Math.round(h * 60); mins = ((mins % 1440) + 1440) % 1440; return String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0'); };
+  // direction of the Kaaba from a point, degrees clockwise from true north
+  const qibla = (lat, lng) => fix(atan2(sin(39.8262 - lng), cos(lat) * tan(21.4225) - sin(lat) * cos(39.8262 - lng)), 360);
+  return { times, fmt, qibla, METHODS };
+})();
+
+// ---------- prayer times, tracker, qibla ----------
+const CITIES=[['Manama, Bahrain',26.2235,50.5876],['Muharraq, Bahrain',26.2572,50.6119],['Riffa, Bahrain',26.13,50.555],['Isa Town, Bahrain',26.1736,50.5478],['Makkah',21.4225,39.8262],['Madinah',24.4686,39.6142],['Riyadh',24.7136,46.6753],['Jeddah',21.4858,39.1925],['Dammam',26.4207,50.0888],['Kuwait City',29.3759,47.9774],['Doha',25.2854,51.531],['Dubai',25.2048,55.2708],['Abu Dhabi',24.4539,54.3773],['Sharjah',25.3463,55.4209],['Muscat',23.588,58.3829],['Cairo',30.0444,31.2357],['Amman',31.9454,35.9284],['Istanbul',41.0082,28.9784],['Karachi',24.8607,67.0011],['Lahore',31.5204,74.3587],['Islamabad',33.6844,73.0479],['Delhi',28.6139,77.209],['Mumbai',19.076,72.8777],['Hyderabad',17.385,78.4867],['Kochi',9.9312,76.2673],['Kozhikode',11.2588,75.7804],['Chennai',13.0827,80.2707],['Dhaka',23.8103,90.4125],['Jakarta',-6.2088,106.8456],['Kuala Lumpur',3.139,101.6869],['London',51.5074,-0.1278],['New York',40.7128,-74.006],['Toronto',43.6532,-79.3832]];
+const PK=['fajr','sunrise','dhuhr','asr','maghrib','isha'],PN={fajr:'Fajr',sunrise:'Sunrise',dhuhr:'Dhuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha'},FIVE=['fajr','dhuhr','asr','maghrib','isha'];
+function defMethod(){let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+ return /Riyadh|Bahrain|Aden/.test(z)?'umm':/Dubai/.test(z)?'uae':/Kuwait/.test(z)?'kuwait':/Qatar/.test(z)?'qatar':/Muscat/.test(z)?'gulf':/Cairo/.test(z)?'egypt':/Karachi|Kolkata|Calcutta|Dhaka/.test(z)?'karachi':/^America\//.test(z)?'isna':'mwl'}
+function pInit(){S.pset=Object.assign({method:defMethod(),asr:1,adj:{},alert:true},S.pset||{});S.pr=S.pr||{}}
+function dayTimes(dt){pInit();const L=S.loc;if(!L)return null;const tz=-new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),12).getTimezoneOffset()/60;
+ let ram=false;try{const hp=hParts(dt);ram=!!hp&&hp.m===9}catch(e){}
+ return PT.times({y:dt.getFullYear(),m:dt.getMonth()+1,d:dt.getDate(),lat:L.lat,lng:L.lng,tz,method:S.pset.method,asr:+S.pset.asr,adj:S.pset.adj||{},ramadan:ram})}
+function nextPrayer(){const now=new Date(),t=dayTimes(now);if(!t)return null;const mins=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+ for(const k of PK){if(k==='sunrise')continue;const m=Math.round(t[k]*60);if(m>mins)return {k,m:m-mins}}
+ const tm=new Date(now);tm.setDate(now.getDate()+1);const t2=dayTimes(tm);return {k:'fajr',m:Math.round(t2.fajr*60)+1440-mins,tomorrow:true}}
+const dur=m=>{m=Math.max(1,Math.ceil(m));const hh=Math.floor(m/60),mm=m%60;return hh?`${hh} h ${mm} min`:`${mm} min`};
+function renderPrayer(){const b=$('pBody');if(!b)return;pInit();
+ if(!S.loc){b.innerHTML='<p class="mute" style="margin:6px 0 10px">Set your location once to see prayer times. It works offline afterwards.</p><button class="btn pri" id="pSetup">Set location</button>';return}
+ const t=dayTimes(new Date()),nx=nextPrayer(),pr=S.pr[today()]||{};const now=new Date(),mins=now.getHours()*60+now.getMinutes();
+ b.innerHTML=`<div class="pnext"><span><span class="mute" style="font-size:13px">Next prayer${nx.tomorrow?' (tomorrow)':''}</span><br><b>${PN[nx.k]} in ${dur(nx.m)}</b></span><span class="mute" style="font-size:13px">${esc(S.loc.name||'')}</span></div>`+
+  PK.map(k=>{const m=Math.round(t[k]*60),isNext=!nx.tomorrow&&nx.k===k,five=FIVE.includes(k);
+   return `<div class="prow${isNext?' nx':''}${m<=mins&&!isNext?' past':''}"><span class="pn">${PN[k]}</span><span class="pt">${PT.fmt(t[k])}</span>${five?`<button class="pck${pr[k]?' on':''}" data-pray="${k}" aria-pressed="${!!pr[k]}" aria-label="Prayed ${PN[k]}">${pr[k]?'✓':''}</button>`:'<span></span>'}</div>`}).join('')+
+  `<p class="mute" style="margin:8px 0 0;font-size:13px">${FIVE.filter(k=>pr[k]).length}/5 prayed today · ${esc(PT.METHODS[S.pset.method].name)}</p>`}
+function renderPset(){if(!$('pMeth'))return;pInit();
+ $('pMeth').innerHTML=Object.entries(PT.METHODS).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');$('pMeth').value=S.pset.method;$('pAsr').value=String(S.pset.asr);
+ $('pCity').innerHTML='<option value="">—</option>'+CITIES.map((c,i)=>`<option value="${i}">${esc(c[0])}</option>`).join('');
+ const ci=S.loc?CITIES.findIndex(c=>c[0]===S.loc.name):-1;$('pCity').value=ci>=0?String(ci):'';
+ const tzH=-new Date().getTimezoneOffset()/60,far=S.loc&&Math.abs(S.loc.lng/15-tzH)>2.5;
+ $('pLocMsg').textContent=S.loc?`Location: ${S.loc.name||'My location'} (${(+S.loc.lat).toFixed(3)}, ${(+S.loc.lng).toFixed(3)})`+(far?' — note: times are shown in this phone’s own clock, and this place looks to be in a different time zone.':''):'No location set yet.';
+ $('pAdj').innerHTML=FIVE.map(k=>`<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:12px;padding:4px 4px 4px 12px"><span>${PN[k]}</span><input type="number" inputmode="numeric" data-adj="${k}" value="${(S.pset.adj||{})[k]||0}" style="width:72px;font:inherit;font-size:16px;min-height:40px;text-align:center;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></label>`).join('');
+ $('pAlert').checked=!!S.pset.alert}
+const setLoc=(lat,lng,name)=>{S.loc={lat,lng,name};save();renderPset();renderPrayer();renderQibla()};
+$('pGps').addEventListener('click',()=>{if(!navigator.geolocation){$('pLocMsg').textContent='Location is not available here. Choose a city instead.';return}
+ $('pLocMsg').textContent='Finding your location…';navigator.geolocation.getCurrentPosition(p=>setLoc(+p.coords.latitude.toFixed(4),+p.coords.longitude.toFixed(4),'My location'),
+  e=>{$('pLocMsg').textContent='Could not get your location ('+(e&&e.code===1?'permission denied':'not available')+'). Choose a city instead.'},{enableHighAccuracy:false,timeout:20000,maximumAge:86400000})});
+$('pCity').addEventListener('change',e=>{const c=CITIES[+e.target.value];if(e.target.value!==''&&c)setLoc(c[1],c[2],c[0])});
+$('pMeth').addEventListener('change',e=>{S.pset.method=e.target.value;save();renderPrayer()});
+$('pAsr').addEventListener('change',e=>{S.pset.asr=+e.target.value;save();renderPrayer()});
+$('pAdj').addEventListener('change',e=>{const k=e.target.dataset.adj;if(!k)return;S.pset.adj=S.pset.adj||{};S.pset.adj[k]=Math.max(-60,Math.min(60,Math.round(+e.target.value)||0));e.target.value=S.pset.adj[k];save();renderPrayer()});
+$('pAlert').addEventListener('change',e=>{S.pset.alert=e.target.checked;save()});
+$('pBody').addEventListener('click',e=>{if(e.target.closest('#pSetup')){show('remind');setTimeout(()=>$('pSet').scrollIntoView({block:'start'}),50);return}
+ const b=e.target.closest('[data-pray]');if(!b)return;const k=b.dataset.pray,d=today();S.pr[d]=S.pr[d]||{};S.pr[d][k]=S.pr[d][k]?0:1;H().pp=FIVE.filter(x=>S.pr[d][x]).length;if(S.pr[d][k])buzz(25);save();renderPrayer();renderPlan()});
+let qHead=null;
+function renderQibla(){if(!S.loc){$('qDeg').textContent='';$('qMsg').textContent='Set your location first (Remind → Prayer times settings).';$('qStart').style.display='none';return}
+ const q=PT.qibla(S.loc.lat,S.loc.lng);$('qDeg').textContent=Math.round(q)+'°';$('qNeedle').style.transform=`rotate(${q+180}deg)`;
+ if(qHead==null){$('qRose').style.transform='rotate(0deg)';$('qMsg').textContent=`The Qibla is ${Math.round(q)}° clockwise from North. Tap “Start compass” and hold the phone flat.`;$('qStart').style.display=''}
+ else{$('qRose').style.transform=`rotate(${-qHead}deg)`;const diff=((q-qHead)%360+540)%360-180;$('qMsg').textContent=Math.abs(diff)<5?'✓ You are facing the Qibla':(diff>0?`Turn right ${Math.round(diff)}°`:`Turn left ${Math.round(-diff)}°`);$('qStart').style.display='none'}}
+function onOri(e){let h=null;if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;else if(e.absolute&&typeof e.alpha==='number')h=(360-e.alpha)%360;if(h==null)return;qHead=h;renderQibla()}
+async function startCompass(){try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){let r='granted';try{r=await DeviceOrientationEvent.requestPermission()}catch(e){}if(r!=='granted')$('qMsg').dataset.denied='1'}
+ addEventListener('deviceorientationabsolute',onOri);addEventListener('deviceorientation',onOri);$('qMsg').textContent='Hold the phone flat and turn slowly…';
+ setTimeout(()=>{if(qHead==null&&S.loc)$('qMsg').textContent=($('qMsg').dataset.denied?'Compass permission was not given.':'No compass found on this device.')+' Use the degrees above: '+Math.round(PT.qibla(S.loc.lat,S.loc.lng))+'° clockwise from North.'},3000)}catch(e){$('qMsg').textContent='Compass not available. Use the degrees above.'}}
+$('pQibla').addEventListener('click',()=>{qHead=null;renderQibla();$('qib').classList.add('on')});
+$('qStart').addEventListener('click',startCompass);
+$('qX').addEventListener('click',()=>{$('qib').classList.remove('on');removeEventListener('deviceorientationabsolute',onOri);removeEventListener('deviceorientation',onOri);qHead=null});
+function prayAlert(n,hm){if(!S.pset||!S.pset.alert||!S.loc)return;const t=dayTimes(n);if(!t)return;FIVE.forEach(k=>{const key='p'+k+'@'+today();if(PT.fmt(t[k])===hm&&!S.fired[key]){S.fired[key]=1;save();banner('It is time for '+PN[k]);try{if(Notification.permission==='granted')new Notification(L(PN[k]),{body:L('It is time for '+PN[k])})}catch(e){}}})}
+// ---------- Arabic interface ----------
+const AR_D={
+'Today':'اليوم','Adhkar':'الأذكار','Tasbeeh':'التسبيح','Quran':'القرآن','Remind':'التذكير','Share':'مشاركة',
+'dhikr today':'ذكر اليوم','Quran pages':'صفحات القرآن','day streak':'أيام متتالية','pages':'صفحات','Dhikr':'الذكر',
+'Tip: add this app to your home screen. See the Remind tab for how.':'نصيحة: أضف التطبيق إلى الشاشة الرئيسية. الطريقة في تبويب التذكير.','OK':'حسنًا',
+'Prayer times':'مواقيت الصلاة','Qibla':'القبلة','Next prayer':'الصلاة القادمة','Next prayer (tomorrow)':'الصلاة القادمة (غدًا)',
+'Fajr':'الفجر','Sunrise':'الشروق','Dhuhr':'الظهر','Asr':'العصر','Maghrib':'المغرب','Isha':'العشاء',
+'Set location':'حدّد الموقع','Set your location once to see prayer times. It works offline afterwards.':'حدّد موقعك مرة واحدة لترى مواقيت الصلاة، وبعدها تعمل دون إنترنت.',
+'Prayer times settings':'إعدادات مواقيت الصلاة','Calculated on this phone, no internet needed. Compare once with your local mosque and adjust the minutes if needed.':'تُحسب على هذا الهاتف دون إنترنت. قارنها مرة مع مسجدك وعدّل الدقائق إن لزم.',
+'Use my location':'استخدم موقعي','Or choose a city':'أو اختر مدينة','Calculation method':'طريقة الحساب','Adjust minutes (+ later, − earlier)':'تعديل الدقائق (+ تأخير، − تقديم)',
+'Standard (Shafi‘i, Maliki, Hanbali)':'الجمهور (الشافعي، المالكي، الحنبلي)','Hanafi':'الحنفي','Alert at each prayer time while the app is open':'تنبيه عند كل صلاة أثناء فتح التطبيق',
+'No location set yet.':'لم يُحدَّد الموقع بعد.','Finding your location…':'جارٍ تحديد موقعك…','My location':'موقعي','Location is not available here. Choose a city instead.':'الموقع غير متاح هنا. اختر مدينة بدلًا من ذلك.',
+'Umm al-Qura (Makkah)':'أم القرى (مكة)','Gulf region':'منطقة الخليج','Kuwait':'الكويت','Qatar':'قطر','UAE (GAIAE)':'الإمارات','Muslim World League':'رابطة العالم الإسلامي','Egyptian Authority':'الهيئة المصرية العامة للمساحة','Karachi (Pakistan, India)':'كراتشي (باكستان، الهند)','ISNA (North America)':'أمريكا الشمالية (ISNA)',
+'Manama, Bahrain':'المنامة، البحرين','Muharraq, Bahrain':'المحرق، البحرين','Riffa, Bahrain':'الرفاع، البحرين','Isa Town, Bahrain':'مدينة عيسى، البحرين','Makkah':'مكة المكرمة','Madinah':'المدينة المنورة','Riyadh':'الرياض','Jeddah':'جدة','Dammam':'الدمام','Kuwait City':'مدينة الكويت','Doha':'الدوحة','Dubai':'دبي','Abu Dhabi':'أبوظبي','Sharjah':'الشارقة','Muscat':'مسقط','Cairo':'القاهرة','Amman':'عمّان','Istanbul':'إسطنبول','Karachi':'كراتشي','Lahore':'لاهور','Islamabad':'إسلام آباد','Delhi':'دلهي','Mumbai':'مومباي','Hyderabad':'حيدر آباد','Kochi':'كوتشي','Kozhikode':'كاليكوت','Chennai':'تشيناي','Dhaka':'دكا','Jakarta':'جاكرتا','Kuala Lumpur':'كوالالمبور','London':'لندن','New York':'نيويورك','Toronto':'تورونتو',
+'Qibla direction':'اتجاه القبلة','Close':'إغلاق','Start compass':'تشغيل البوصلة','N':'ش','Hold the phone flat and turn slowly…':'ضع الهاتف مستويًا واستدر ببطء…','✓ You are facing the Qibla':'✓ أنت مستقبل القبلة','Compass not available. Use the degrees above.':'البوصلة غير متاحة. استخدم الدرجات أعلاه.',
+'Set your location first (Remind → Prayer times settings).':'حدّد موقعك أولًا (التذكير ← إعدادات مواقيت الصلاة).',
+'Coming up':'قادم','Today is Friday':'اليوم الجمعة','read Surah Al-Kahf':'اقرأ سورة الكهف','Sunnah fast':'صيام سنة','Tomorrow is the Day of Arafah':'غدًا يوم عرفة','Ashura fast':'صيام عاشوراء','white days fast (13–15)':'صيام الأيام البيض (13–15)',
+"Today's plan":'خطة اليوم','Last 7 days':'آخر 7 أيام','Dhikr counted and Quran pages read each day':'الأذكار المعدودة وصفحات القرآن المقروءة كل يوم','Nothing yet':'لا شيء بعد',
+'Morning':'الصباح','Evening':'المساء','After salah':'بعد الصلاة','Daily':'يومي','Before sleep':'قبل النوم','Evening · now':'المساء · الآن','Morning · now':'الصباح · الآن',
+'Transliteration':'النطق باللاتينية','Translation':'الترجمة','Bigger Arabic text':'تكبير الخط العربي','Smaller Arabic text':'تصغير الخط العربي','Bigger text':'تكبير الخط','Smaller text':'تصغير الخط',
+'Complete morning adhkar':'أذكار الصباح كاملة','Complete evening adhkar':'أذكار المساء كاملة',
+'The whole morning adhkar in one recording, 28 min. The app remembers where you stopped.':'أذكار الصباح كاملة في تسجيل واحد، 28 دقيقة. يتذكر التطبيق أين توقفت.',
+'The whole evening adhkar in one recording by Mishary Al-Afasy, 21 min. The app remembers where you stopped.':'أذكار المساء كاملة في تسجيل واحد بصوت مشاري العفاسي، 21 دقيقة. يتذكر التطبيق أين توقفت.',
+'▶ Play':'▶ تشغيل','■ Stop':'■ إيقاف','■ Stop counting':'■ إيقاف العدّ','Tap +1':'اضغط +1','Count':'العدد','Undo':'تراجع','Reset':'إعادة',
+'Recitation: Hisn al-Muslim audio':'التلاوة: صوتيات حصن المسلم','Recitation: Hisn al-Muslim audio · plays once':'التلاوة: صوتيات حصن المسلم · تُشغَّل مرة','Recitation: Mishary Alafasy':'التلاوة: مشاري العفاسي',"Recitation: Sa'ad Al-Ghamdi":'التلاوة: سعد الغامدي',
+'Hisn al-Muslim audio · each phrase once':'صوتيات حصن المسلم · كل عبارة مرة','Hisn al-Muslim audio · plays once':'صوتيات حصن المسلم · تُشغَّل مرة','Recitation · plays once':'تلاوة · تُشغَّل مرة','Mishary Alafasy':'مشاري العفاسي',
+'Listen to a reciter ↗':'استمع إلى قارئ ↗','Audio is not available here. Tap "Listen to a reciter" instead.':'الصوت غير متاح هنا. اضغط «استمع إلى قارئ».','No Arabic voice on this phone. Tap "Listen to a reciter" instead.':'لا يوجد صوت عربي في هذا الهاتف. اضغط «استمع إلى قارئ».',
+'Could not play the recording. Check your connection and try again.':'تعذّر تشغيل التسجيل. تحقق من الاتصال وحاول مجددًا.','This window is blocking sound. Open the app from its own link (or in a new tab) and tap Play again.':'هذه النافذة تمنع الصوت. افتح التطبيق من رابطه (أو في تبويب جديد) ثم اضغط تشغيل.',
+'Ayat al-Kursi':'آية الكرسي','The three Quls':'المعوذات الثلاث','Sayyid al-Istighfar':'سيد الاستغفار','Protection':'التحصين','Contentment':'الرضا','Reliance on Allah':'التوكل على الله','Seeking refuge':'الاستعاذة','Glorification':'التسبيح','Tahlil':'التهليل',
+'SubhanAllah':'سبحان الله','Alhamdulillah':'الحمد لله','Allahu Akbar':'الله أكبر','Completing the hundred':'تمام المائة','Istighfar':'الاستغفار','Allahumma antas-salam':'اللهم أنت السلام','None can withhold what You give':'لا مانع لما أعطيت','Sincere in devotion to Him':'مخلصين له الدين',
+'On waking up':'عند الاستيقاظ','Leaving home':'عند الخروج من المنزل','After eating':'بعد الطعام','Good in both worlds':'حسنة الدنيا والآخرة','Last two ayat of Al-Baqarah':'آخر آيتين من سورة البقرة','Before sleeping':'قبل النوم','Tasbih of Fatimah':'تسبيح فاطمة',
+'Astaghfirullah':'أستغفر الله','La ilaha illallah':'لا إله إلا الله','SubhanAllahi wa bihamdihi':'سبحان الله وبحمده','Salawat (as taught by the Prophet ﷺ)':'الصلاة على النبي ﷺ (الصلاة الإبراهيمية)','Salat al-Ibrahimiyyah · Bukhari':'الصلاة الإبراهيمية · البخاري',
+'Bukhari':'البخاري','Muslim':'مسلم','Bukhari, Muslim':'البخاري، مسلم','Abu Dawud':'أبو داود','Abu Dawud, Tirmidhi':'أبو داود، الترمذي','Quran 2:255':'القرآن 2:255','Quran 2:201':'القرآن 2:201','Quran 2:285–286 · Bukhari, Muslim':'القرآن 2:285–286 · البخاري، مسلم',
+'After each obligatory prayer (An-Nasa’i).':'بعد كل صلاة مكتوبة (النسائي).','After each prayer once; after Fajr and Maghrib three times (Abu Dawud, At-Tirmidhi).':'بعد كل صلاة مرة، وبعد الفجر والمغرب ثلاثًا (أبو داود، الترمذي).',
+'SubhanAllah 33, Alhamdulillah 33, Allahu Akbar 33, then complete the hundred (Muslim).':'سبحان الله 33، الحمد لله 33، الله أكبر 33، ثم تمام المائة (مسلم).',
+'Focus mode':'وضع التركيز','Exit':'خروج','Tap anywhere to count':'اضغط في أي مكان للعدّ','Tap anywhere to count · screen stays on':'اضغط في أي مكان للعدّ · تبقى الشاشة مضاءة','Target':'الهدف','Tap':'اضغط',
+'Surahs to read':'سور للقراءة','Read the whole Quran':'اقرأ القرآن كاملًا','All 114 surahs. Works offline.':'جميع السور الـ114. تعمل دون إنترنت.','Search surahs':'ابحث في السور','Search: name, number or Arabic':'ابحث: الاسم أو الرقم أو بالعربية',
+'Tap a surah to read it. The app remembers where you stopped.':'اضغط على سورة لقراءتها. يتذكر التطبيق أين توقفت.','Tap any ayah to save where you stopped.':'اضغط على أي آية لحفظ موضع التوقف.',
+'Where I stopped':'أين توقفت','Surah':'السورة','Ayah':'الآية','Ayah number':'رقم الآية','Selected ayah':'الآية المختارة','Slide to choose the ayah':'اسحب لاختيار الآية','Previous ayah':'الآية السابقة','Next ayah':'الآية التالية',
+'Slide to jump, type the number, or hold − / + to move quickly.':'اسحب للانتقال، أو اكتب الرقم، أو اضغط مطولًا على − / + للتنقل بسرعة.','Open in reader':'افتح في القارئ','Back to surahs':'العودة إلى السور',
+'Save as where I stopped':'احفظ كموضع التوقف','Stopped here':'توقفت هنا','✓ Read today':'✓ قُرئت اليوم','Mark as read':'تعليم كمقروءة','✓ Saved':'✓ تم الحفظ',
+"Today's reading":'قراءة اليوم','Daily goal (pages)':'الهدف اليومي (صفحات)','+1 page':'+1 صفحة','Khatmah progress':'تقدم الختمة','Tap each juz when you finish it.':'اضغط على كل جزء عند إتمامه.','of 30 done · Khatmahs completed:':'من 30 مكتمل · الختمات المكتملة:',
+'Finish this khatmah by':'أتمّ هذه الختمة بحلول','Pick a date to see how many pages a day you need.':'اختر تاريخًا لترى كم صفحة تحتاج يوميًا.','That date has passed. Pick a new one.':'هذا التاريخ مضى. اختر تاريخًا جديدًا.',
+'All juz ticked. Well done!':'تم تعليم كل الأجزاء. أحسنت!','Mabrook! Khatmah complete. Starting a new one.':'مبارك! اكتملت الختمة. نبدأ ختمة جديدة.',
+'Quran text:':'نص القرآن:','Tanzil Project':'مشروع تنزيل','(Uthmani, version 1.1), used unchanged under Creative Commons Attribution 3.0.':'(الرسم العثماني، الإصدار 1.1)، مستخدم دون تعديل وفق رخصة المشاع الإبداعي 3.0.',
+'Reminders':'التذكيرات','Daily reminders':'التذكيرات اليومية','Add a reminder':'أضف تذكيرًا','Add':'إضافة','Reminder name':'اسم التذكير','Time':'الوقت','On or off':'تشغيل أو إيقاف','On':'مفعّل','Delete':'حذف',
+'Morning adhkar':'أذكار الصباح','Evening adhkar':'أذكار المساء','Quran reading':'قراءة القرآن','Allow notifications':'السماح بالإشعارات','Notifications on':'الإشعارات مفعّلة','Not allowed here':'غير مسموح هنا','Not available here':'غير متاح هنا',
+'While the app is open, a reminder shows at each time you set. To get reminders when it is closed, set the same times as alarms on your phone.':'أثناء فتح التطبيق يظهر تذكير في كل وقت تحدده. لتصلك التذكيرات وهو مغلق، اضبط الأوقات نفسها كمنبّه في هاتفك.',
+'Add reminders to phone calendar':'أضف التذكيرات إلى تقويم الهاتف',
+"Creates repeating events in your phone's calendar, with an alert at each time above, plus Surah Al-Kahf every Friday at 9:00. The calendar reminds you even when this app is closed and there's no internet. Open the downloaded file and choose Add.":'ينشئ مواعيد متكررة في تقويم هاتفك مع تنبيه في كل وقت أعلاه، وسورة الكهف كل جمعة الساعة 9:00. يذكّرك التقويم حتى لو كان التطبيق مغلقًا ودون إنترنت. افتح الملف الذي نُزّل واختر إضافة.',
+'Calendar file created. Open it and tap Add (on Android, open it with your calendar app).':'تم إنشاء ملف التقويم. افتحه واضغط إضافة (في أندرويد افتحه بتطبيق التقويم).','The calendar file was not saved.':'لم يُحفظ ملف التقويم.',
+'Hijri date':'التاريخ الهجري','English date':'التاريخ الميلادي','− 1 day':'− يوم','+ 1 day':'+ يوم','One day earlier':'يوم قبل','One day later':'يوم بعد','Previous month':'الشهر السابق','Next month':'الشهر التالي',
+"Shown at the top in Arabic. It follows the Umm al-Qura calendar and changes at midnight on your phone's clock. If the moon sighting in your country differs, move it by a day.":'يظهر في الأعلى بالعربية. يتبع تقويم أم القرى ويتغير عند منتصف الليل حسب ساعة هاتفك. إن اختلفت رؤية الهلال في بلدك فحرّكه يومًا.',
+'Backup and restore':'النسخ الاحتياطي والاستعادة','Your progress is saved only on this phone. Keep a backup so you can restore it on a new phone or after clearing data.':'يُحفظ تقدمك على هذا الهاتف فقط. احتفظ بنسخة احتياطية لتستعيدها على هاتف جديد أو بعد مسح البيانات.',
+'Save backup file':'احفظ ملف النسخة الاحتياطية','Copy backup code':'انسخ رمز النسخة الاحتياطية','Restore from file':'استعادة من ملف','Or paste a backup code':'أو الصق رمز النسخة الاحتياطية','Restore from code':'استعادة من الرمز',
+'Backup file saved. Keep it somewhere safe, for example send it to yourself.':'تم حفظ ملف النسخة الاحتياطية. احتفظ به في مكان آمن، مثلًا أرسله لنفسك.','The file was not saved. Use “Copy backup code” instead.':'لم يُحفظ الملف. استخدم «انسخ رمز النسخة الاحتياطية».',
+'That is not a Daily Duas backup.':'هذه ليست نسخة احتياطية من التطبيق.','Copy the code from the box above.':'انسخ الرمز من المربع أعلاه.',
+'Saving check':'فحص الحفظ','Check again':'افحص مجددًا','✓ Saving works on this phone':'✓ الحفظ يعمل على هذا الهاتف','✗ This phone is blocking the app from saving':'✗ هذا الهاتف يمنع التطبيق من الحفظ','Could not save on this phone.':'تعذّر الحفظ على هذا الهاتف.',
+'Your progress is stored.':'تقدمك محفوظ.','Data is kept, but the phone may clear it if storage runs low.':'البيانات محفوظة، لكن قد يمسحها الهاتف إذا امتلأت الذاكرة.','Running in the browser.':'يعمل في المتصفح.','Running as an installed app.':'يعمل كتطبيق مثبّت.',
+'This phone is not letting the app save your progress. Open the Remind tab → Saving check.':'هذا الهاتف لا يسمح للتطبيق بحفظ تقدمك. افتح تبويب التذكير ← فحص الحفظ.','Version 1.0':'الإصدار 1.0',
+'Send the app on WhatsApp':'أرسل التطبيق عبر واتساب',"Send the app to family and friends. Each person's counts are saved on their own phone.":'أرسل التطبيق للأهل والأصدقاء. عدّاد كل شخص يُحفظ على هاتفه.','Share on WhatsApp':'مشاركة عبر واتساب','Copy link':'نسخ الرابط','Share my progress':'شارك تقدمي',
+'Copied. Paste it into any WhatsApp chat.':'تم النسخ. الصقه في أي محادثة واتساب.','Copy the address from your browser bar.':'انسخ العنوان من شريط المتصفح.',
+'Add to your home screen':'أضف إلى الشاشة الرئيسية','Add to Home Screen':'إضافة إلى الشاشة الرئيسية','Add to Home screen':'إضافة إلى الشاشة الرئيسية','Put the app on your phone like any other app, so it opens with one tap.':'ضع التطبيق على هاتفك كأي تطبيق آخر ليُفتح بضغطة واحدة.',
+'iPhone':'آيفون','Android':'أندرويد','Safari':'سفاري','Chrome':'كروم','Files':'الملفات','Open the app in':'افتح التطبيق في','Tap the':'اضغط زر','button (square with an arrow).':'المشاركة (مربع بسهم).','menu at the top right.':'القائمة أعلى اليمين.','Open with Chrome':'افتح باستخدام كروم','One of them':'أحدها',
+'If you received the app as a file on WhatsApp: on Android, tap the file, choose':'إذا وصلك التطبيق كملف عبر واتساب: في أندرويد اضغط على الملف واختر',', then follow the steps above. On iPhone, save the file to':'، ثم اتبع الخطوات أعلاه. وفي آيفون احفظ الملف في','first, then open it from there.':'أولًا ثم افتحه من هناك.',', then':'، ثم',
+'Adhkar and Quran':'الأذكار والقرآن','Rounds completed:':'الدورات المكتملة:','day streak.':'أيام متتالية.','not available':'غير متاح','permission denied':'تم رفض الإذن','read-back failed':'فشل التحقق',
+'Language':'اللغة','English':'English','العربية':'العربية',
+'Jum. I':'جمادى ١','Jum. II':'جمادى ٢','Rab. I':'ربيع ١','Rab. II':'ربيع ٢','Rajab':'رجب','Friday':'الجمعة','Surah Al-Kahf':'سورة الكهف','each phrase once':'كل عبارة مرة','plays once':'تُشغَّل مرة','Recitation':'تلاوة'
+};
+const AR_P=[
+[/^(\d+)\. (.+?) · ⁨(.+)⁩$/,m=>`${m[1]}. ${m[3]}`],
+[/^(\d+) ayat$/,m=>`${m[1]} آية`],[/^(\d+) of (\d+)$/,m=>`${m[1]} من ${m[2]}`],[/^of (\d+)$/,m=>`من ${m[1]}`],[/^(\d+)\/(\d+) pages$/,m=>`${m[1]}/${m[2]} صفحات`],[/^(\d+) days?$/,m=>`${m[1]} يوم`],
+[/^(\d+)\/5 prayed today$/,m=>`صُلّيت ${m[1]} من 5 اليوم`],
+[/^(Fajr|Dhuhr|Asr|Maghrib|Isha) in (?:(\d+) h )?(\d+) min$/,m=>`${AR_D[m[1]]} بعد ${m[2]?m[2]+' س ':''}${m[3]} د`],
+[/^Ayah (\d+)$/,m=>`الآية ${m[1]}`],[/^\+1 juz \((\d+)\)$/,m=>`+1 جزء (${m[1]})`],[/^Recitation: (.+)$/,m=>`التلاوة: ${T(m[1])}`],[/^Juz (\d+)$/,m=>`الجزء ${m[1]}`],[/^Prayed (\w+)$/,m=>`صليت ${AR_D[m[1]]||m[1]}`],[/^Play (.+)$/,m=>`تشغيل ${T(m[1])}`],
+[/^↻ Play & count ×(\d+)$/,m=>`↻ تشغيل وعدّ ×${m[1]}`],[/^Rounds completed: (\d+)$/,m=>`الدورات المكتملة: ${m[1]}`],
+[/^Last saved at (.+?)\.$/,m=>`آخر حفظ ${m[1]}.`],
+[/^Location: (.+?) \(([-\d.]+), ([-\d.]+)\)(.*)$/,m=>`الموقع: ${T(m[1])} (${m[2]}، ${m[3]})${m[4]?' — ملاحظة: الأوقات حسب ساعة هذا الهاتف، ويبدو أن هذا المكان في منطقة زمنية مختلفة.':''}`],
+[/^The Qibla is (\d+)° clockwise from North\. Tap “Start compass” and hold the phone flat\.$/,m=>`القبلة على ${m[1]}° باتجاه عقارب الساعة من الشمال. اضغط «تشغيل البوصلة» وضع الهاتف مستويًا.`],
+[/^Turn right (\d+)°$/,m=>`استدر يمينًا ${m[1]}°`],[/^Turn left (\d+)°$/,m=>`استدر يسارًا ${m[1]}°`],
+[/^(No compass found on this device\.|Compass permission was not given\.) Use the degrees above: (\d+)° clockwise from North\.$/,m=>(m[1][0]==='N'?'لا توجد بوصلة في هذا الجهاز.':'لم يُمنح إذن البوصلة.')+` استخدم الدرجات أعلاه: ${m[2]}° من الشمال.`],
+[/^Could not get your location \((.+)\)\. Choose a city instead\.$/,m=>`تعذّر تحديد موقعك (${T(m[1])}). اختر مدينة بدلًا من ذلك.`],
+[/^Ramadan begins in about (\d+) days$/,m=>`يبدأ رمضان بعد نحو ${m[1]} يومًا`],[/^Ramadan Mubarak$/,()=>'رمضان مبارك'],[/^day (\d+) of Ramadan$/,m=>`اليوم ${m[1]} من رمضان`],
+[/^First ten days of Dhul Hijjah$/,()=>'العشر الأوائل من ذي الحجة'],[/^day (\d+)$/,m=>`اليوم ${m[1]}`],[/^Tomorrow is (\d+) Muharram$/,m=>`غدًا ${m[1]} محرم`],[/^Tomorrow is (.+)$/,m=>`غدًا ${T(m[1])}`],
+[/^Continue from ayah (\d+)$/,m=>`تابع من الآية ${m[1]}`],[/^(.+) · ayah (\d+)$/,m=>`${T(m[1])} · آية ${m[2]}`],
+[/^Continue from where you stopped: (.+), ayah (\d+)$/,m=>`تابع من حيث توقفت: ${T(m[1])}، آية ${m[2]}`],[/^Continue reading: (.+), ayah (\d+)$/,m=>`تابع القراءة: ${T(m[1])}، آية ${m[2]}`],
+[/^It is time for (\w+)$/,m=>`حان وقت صلاة ${AR_D[m[1]]||m[1]}`],[/^Reminder: (.+)$/,m=>`تذكير: ${T(m[1])}`],
+[/^(\d+) pages a day for (\d+) days? \((\d+) pages left\)\.$/,m=>`${m[1]} صفحة يوميًا لمدة ${m[2]} يوم (متبقٍ ${m[3]} صفحة).`],
+[/^(\d+) · (\d+)p((?: · \d\/5)?)$/,m=>`${m[1]} · ${m[2]}ص${m[3]}`]
+];
+let AR_SUR=null;
+function T(s){if(!s)return s;const lead=s.match(/^\s*/)[0],trail=s.match(/\s*$/)[0],k=s.trim();if(!k||!/[A-Za-z]/.test(k))return s;
+ let r=AR_D[k];
+ if(r==null){if(!AR_SUR){AR_SUR={};try{JSON.parse(document.getElementById('qidx').textContent).forEach(q=>AR_SUR[q[0]]=q[1])}catch(e){}}r=AR_SUR[k]}
+ if(r==null)for(const [re,f] of AR_P){const m=k.match(re);if(m){r=f(m);break}}
+ if(r==null&&k.includes(' · '))r=k.split(' · ').map(x=>T(x)).join(' · ');
+ if(r==null&&/\.\s+\S/.test(k)){const parts=k.split(/(?<=\.)\s+/);if(parts.length>1)r=parts.map(x=>T(x)).join(' ')}
+ return r==null?s:lead+r+trail}
+const AR_ATTR=['aria-label','placeholder','title'];
+function trNode(n){if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest('script,style,.ar,.tr,.en,[data-notr]'))return;const v=n.nodeValue,t=T(v);if(t!==v)n.nodeValue=t}
+ else if(n.nodeType===1){if(n.closest('script,style,[data-notr]'))return;AR_ATTR.forEach(a=>{const v=n.getAttribute(a);if(v){const t=T(v);if(t!==v)n.setAttribute(a,t)}});
+  const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let x;while(x=w.nextNode()){if(x.nodeType===3)trNode(x);else AR_ATTR.forEach(a=>{const v=x.getAttribute(a);if(v){const t=T(v);if(t!==v)x.setAttribute(a,t)}})}}}
+function startArabic(){document.documentElement.lang='ar';document.documentElement.dir='rtl';document.body.classList.add('lang-ar');trNode(document.body);
+ new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trNode(m.target);else if(m.type==='attributes')trNode(m.target);else m.addedNodes.forEach(trNode)}})
+  .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AR_ATTR})}
+
+const L=s=>AR?T(s):s;
+(()=>{let had=null;try{had=localStorage.getItem('nur-lang')}catch(e){}const remL=a=>{const inv={};for(const k in AR_D)inv[AR_D[k]]=k;(S.rems||[]).forEach(r=>{if(a&&AR_D[r.l])r.l=AR_D[r.l];else if(!a&&inv[r.l])r.l=inv[r.l]})};
+ if(AR&&!had){S.hideTr=true;S.hideEn=true;remL(true);try{localStorage.setItem('nur-lang','ar')}catch(e){}save()}
+ $('lgEn').classList.toggle('pri',!AR);$('lgAr').classList.toggle('pri',AR);$('lgEn').setAttribute('aria-pressed',String(!AR));$('lgAr').setAttribute('aria-pressed',String(AR));
+ const set=a=>{if(a===AR)return;try{localStorage.setItem('nur-lang',a?'ar':'en')}catch(e){}S.hideTr=a;S.hideEn=a;remL(a);save();try{flushAll()}catch(e){}location.reload()};
+ $('lgEn').addEventListener('click',()=>set(false));$('lgAr').addEventListener('click',()=>set(true))})();
 $('bannerX').addEventListener('click',()=>$('banner').classList.remove('on'));
 function banner(t){$('bannerTxt').textContent=t;$('banner').classList.add('on');buzz([80,80,80])}
 function tick(){if(rollDay())all();const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
  S.rems.forEach((r,i)=>{const k=i+'@'+r.t;if(r.on&&r.t===hm&&!S.fired[k]){S.fired[k]=1;save();banner('Reminder: '+r.l);try{if(Notification.permission==='granted')new Notification(r.l,{body:'Time for your '+r.l.toLowerCase()})}catch(e){}}});
+ try{prayAlert(n,hm);renderPrayer()}catch(e){}
  head()}
 document.querySelectorAll('audio[data-long]').forEach(a=>{const k='pos'+a.dataset.long;S[k]=S[k]||0;
  a.addEventListener('loadedmetadata',()=>{if(S[k]&&S[k]<a.duration-5)a.currentTime=S[k]});
@@ -832,7 +1120,7 @@ let deferred=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='inline-flex'});
 $('installBtn').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('installBtn').style.display='none'});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('offlineMsg').textContent='Ready offline: all audio is saved on this phone.'}).catch(()=>{})}
-
+if(AR)startArabic();
 storageCheck().then(ok=>{if(!ok)banner('This phone is not letting the app save your progress. Open the Remind tab → Saving check.')});
 const installed=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
 if(installed){const c=$('install');if(c){c.querySelectorAll('ol, p[style*="font-weight:700"]').forEach(x=>x.style.display='none');const m=document.createElement('p');m.style.cssText='font-weight:700;margin:6px 0';m.textContent='✓ Installed on this phone.';c.querySelector('h2').after(m)}}
