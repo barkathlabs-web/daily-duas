@@ -1,4 +1,4 @@
-const CACHE='daily-duas-v14';
+const CACHE='daily-duas-v15';
 const FILES=["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "audio/112.mp3", "audio/113.mp3", "audio/114.mp3", "audio/2-201.mp3", "audio/2-255.mp3", "audio/2-285.mp3", "audio/2-286.mp3", "audio/a33.mp3", "audio/antassalam.mp3", "audio/astaghfir1.mp3", "audio/bismillah.mp3", "audio/eat.mp3", "audio/evening-full.m4a", "audio/fatimah.mp3", "audio/h33.mp3", "audio/hasbi.mp3", "audio/home1.mp3", "audio/kalimat.mp3", "audio/morning-full.m4a", "audio/radhitu.mp3", "audio/s33.mp3", "audio/sayyid-istighfar.mp3", "audio/sleep.mp3", "audio/subhan100.mp3", "audio/tahlil.mp3", "audio/tahlil-salah.mp3", "audio/wake1.mp3"];
 const FONT_CSS='https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Manrope:wght@400;600;800&display=swap';
 const saveFonts=c=>fetch(FONT_CSS).then(r=>{if(!r.ok)throw 0;return c.put(FONT_CSS,r.clone()).then(()=>r.text())})
@@ -9,6 +9,13 @@ self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.add
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
+  // The app page itself: always try the newest copy first (so updates show at once), fall back to the saved copy when offline or slow.
+  const u=new URL(r.url);
+  if(u.origin===location.origin&&(r.mode==='navigate'||/\/(index\.html)?$/.test(u.pathname))){
+    const net=fetch(r.url.split('?')[0].split('#')[0],{cache:'no-store'}).then(res=>{if(res.ok){const a=res.clone(),b=res.clone();caches.open(CACHE).then(c=>Promise.all([c.put('index.html',a),c.put('./',b)]))}return res});
+    e.respondWith(Promise.race([net,new Promise((_,no)=>setTimeout(no,4000))]).catch(()=>caches.match('index.html').then(h=>h||caches.match('./')||net)));
+    return;
+  }
   e.respondWith(caches.match(r,{ignoreSearch:true}).then(hit=>{
     if(hit){
       const range=r.headers.get('range');
