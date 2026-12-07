@@ -477,8 +477,18 @@ const today=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(
 const KEY='nur-v1';
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-S=Object.assign({day:'',done:{},tas:{i:0,n:0,rounds:0,target:33},hist:{},goal:5,last:'',juz:[],kh:0,cat:'morning',rems:[{l:'Morning adhkar',t:'05:30',on:true},{l:'Evening adhkar',t:'17:00',on:true},{l:'Quran reading',t:'21:00',on:true}],fired:{}},S||{});
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const withDefaults=o=>Object.assign({day:'',done:{},tas:{i:0,n:0,rounds:0,target:33},hist:{},goal:5,last:'',juz:[],kh:0,cat:'morning',rems:[{l:'Morning adhkar',t:'05:30',on:true},{l:'Evening adhkar',t:'17:00',on:true},{l:'Quran reading',t:'21:00',on:true}],fired:{},qpos:{},qfs:30,sread:{}},o||{});
+S=withDefaults(S);
+let adopting=false;
+const save=()=>{if(adopting)return;try{const st=JSON.parse(localStorage.getItem(KEY)||'null');if(st&&(st._t||0)>(S._t||0)){adopt(st);return}S._t=Math.max(Date.now(),(S._t||0)+1);localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// Several copies of the app can be open at once (installed app, a browser tab, a copy left in the background).
+// Always take the newest saved progress before showing or changing anything, so an older copy never overwrites newer progress.
+function adopt(st){if(adopting)return;adopting=true;try{S=withDefaults(st);if(typeof all==='function')all()}finally{adopting=false}}
+function syncNewer(){try{const st=JSON.parse(localStorage.getItem(KEY)||'null');if(st&&(st._t||0)>(S._t||0))adopt(st)}catch(e){}}
+addEventListener('storage',e=>{if(e.key===KEY)syncNewer()});
+addEventListener('pageshow',syncNewer);addEventListener('focus',syncNewer);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNewer()});
+document.addEventListener('pointerdown',syncNewer,true);document.addEventListener('keydown',syncNewer,true);
 const H=()=>{const d=today();return S.hist[d]||(S.hist[d]={dh:0,pg:0})};
 const dk=(cat,id)=>cat+':'+id;
 const N=(d,cat)=>(d.nc&&d.nc[cat])||d.n;
@@ -704,7 +714,7 @@ function restoreFrom(txt){let o;try{txt=txt.trim();if(txt.startsWith('DD1:'))txt
  if(!o||o.app!=='daily-duas'||!o.data||typeof o.data!=='object'||!o.data.hist){$('bMsg').textContent='That is not a Daily Duas backup.';return}
  const b=$('bRestore');if(b.dataset.confirm!=='1'){b.dataset.confirm='1';pendingRestore=o;$('bMsg').textContent='Backup from '+(o.saved||'').slice(0,10)+' found. Tap “Restore” again to replace the progress on this phone.';b.textContent='Restore (tap to confirm)';return}}
 let pendingRestore=null;
-function applyRestore(){if(!pendingRestore)return;try{localStorage.setItem(KEY,JSON.stringify(pendingRestore.data))}catch(e){$('bMsg').textContent='Could not save on this phone.';return}location.reload()}
+function applyRestore(){if(!pendingRestore)return;try{pendingRestore.data._t=Date.now()+1000;localStorage.setItem(KEY,JSON.stringify(pendingRestore.data))}catch(e){$('bMsg').textContent='Could not save on this phone.';return}location.reload()}
 $('bSave').addEventListener('click',()=>{Promise.resolve().then(()=>download('daily-duas-backup-'+today()+'.json',backupJson(),'application/json')).then(()=>{$('bMsg').textContent='Backup file saved. Keep it somewhere safe, for example send it to yourself.'}).catch(()=>{$('bMsg').textContent='The file was not saved. Use “Copy backup code” instead.'})});
 $('bCopy').addEventListener('click',async()=>{const code='DD1:'+b64e(backupJson());try{await navigator.clipboard.writeText(code);$('bMsg').textContent='Backup code copied ('+Math.round(code.length/1024)+' KB). Paste it into a WhatsApp message to yourself.'}catch(e){$('bCode').value=code;$('bCode').select();$('bMsg').textContent='Copy the code from the box above.'}});
 $('bFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(t=>{$('bRestore').dataset.confirm='';restoreFrom(t);if(pendingRestore){$('bRestore').dataset.confirm='1'}}).catch(()=>{$('bMsg').textContent='Could not read that file.'});e.target.value=''});
