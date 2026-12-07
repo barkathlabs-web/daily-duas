@@ -318,6 +318,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     </ol>
     <p class="mute" style="margin-top:10px">Once installed, the app and all its audio work without internet.</p>
   </div>
+  <div class="card" id="saveCheck">
+    <h2 style="font-size:20px">Saving check</h2>
+    <p id="scState" style="margin:6px 0 0;font-weight:700"></p>
+    <p class="mute" id="scInfo" style="margin:4px 0 0"></p>
+    <div class="trow" style="justify-content:flex-start"><button class="btn" id="scRun">Check again</button></div>
+    <p class="mute" style="margin:6px 0 0;font-size:13px">Version 11</p>
+  </div>
   <div class="card" id="backup">
     <h2 style="font-size:20px">Backup and restore</h2>
     <p class="mute" style="margin:4px 0 10px">Your progress is saved only on this phone. Keep a backup so you can restore it on a new phone or after clearing data.</p>
@@ -492,7 +499,8 @@ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const withDefaults=o=>Object.assign({day:'',done:{},tas:{i:0,n:0,rounds:0,target:33},hist:{},goal:5,last:'',juz:[],kh:0,cat:'morning',rems:[{l:'Morning adhkar',t:'05:30',on:true},{l:'Evening adhkar',t:'17:00',on:true},{l:'Quran reading',t:'21:00',on:true}],fired:{},qpos:{},qfs:30,sread:{}},o||{});
 S=withDefaults(S);
 let adopting=false;
-const save=()=>{if(adopting)return;try{const st=JSON.parse(localStorage.getItem(KEY)||'null');if(st&&(st._t||0)>(S._t||0)){adopt(st);return}S._t=Math.max(Date.now(),(S._t||0)+1);localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let saveErr='',lastSaved=0;
+const save=()=>{if(adopting)return;try{const st=JSON.parse(localStorage.getItem(KEY)||'null');if(st&&(st._t||0)>(S._t||0)){adopt(st);return}S._t=Math.max(Date.now(),(S._t||0)+1);localStorage.setItem(KEY,JSON.stringify(S));lastSaved=Date.now();if(saveErr){saveErr='';try{storageCheck()}catch(x){}}}catch(e){if(!saveErr){saveErr=(e&&e.name)||'Error';try{storageCheck();banner('This phone is not letting the app save your progress. Open the Remind tab → Saving check.')}catch(x){}}}};
 // Several copies of the app can be open at once (installed app, a browser tab, a copy left in the background).
 // Always take the newest saved progress before showing or changing anything, so an older copy never overwrites newer progress.
 function adopt(st){if(adopting)return;adopting=true;try{S=withDefaults(st);if(typeof all==='function')all()}finally{adopting=false}}
@@ -612,10 +620,11 @@ function openSur(s,at){
 }
 function rRead(){const d=readToday(curSur);$('rRead').textContent=d?'✓ Read today':'Mark as read';$('rRead').classList.toggle('pri',!d)}
 let posT=null;
-addEventListener('scroll',()=>{if(!curSur||!$('v-reader').classList.contains('on'))return;clearTimeout(posT);posT=setTimeout(()=>{
+function readerPos(){if(!curSur||!$('v-reader').classList.contains('on'))return;
  const top=$('v-reader').querySelector('.rbar').getBoundingClientRect().bottom+4;let n=1;
  for(const el of document.querySelectorAll('#mushaf .ay')){if(el.getBoundingClientRect().bottom>top){n=+el.id.slice(2);break}}
- S.qpos[curSur]=n;save()},250)},{passive:true});
+ if(S.qpos[curSur]!==n){S.qpos[curSur]=n;save()}}
+addEventListener('scroll',()=>{if(!curSur||!$('v-reader').classList.contains('on'))return;clearTimeout(posT);posT=setTimeout(readerPos,150)},{passive:true});
 $('surList').addEventListener('click',e=>{const b=e.target.closest('[data-sur]');if(b)openSur(+b.dataset.sur)});
 $('rBack').addEventListener('click',()=>{show('quran');renderSur();renderAll();const c=$('surList');if(c)c.closest('.card').scrollIntoView()});
 const setFs=d=>{S.qfs=Math.max(20,Math.min(48,S.qfs+d));document.documentElement.style.setProperty('--qfs',S.qfs+'px');save()};
@@ -704,6 +713,12 @@ function holdBtn(el,d){let t=null,n=0;const stop=()=>{clearTimeout(t);t=null};
 holdBtn($('qAyDn'),-1);holdBtn($('qAyUp'),1);
 $('qAySl').addEventListener('input',e=>{$('qAyah').value=e.target.value});
 $('qAySl').addEventListener('change',e=>setPos(S.lastPos?S.lastPos.s:+$('qSur').value,+e.target.value));
+function ayahTyped(){const v=parseInt($('qAyah').value,10);if(!v)return;const s=S.lastPos?S.lastPos.s:+$('qSur').value,n=(QI[s-1]||[0,0,1])[2];
+ const a=Math.min(n,Math.max(1,v));if(!S.lastPos||S.lastPos.s!==s||S.lastPos.a!==a){S.lastPos={s,a};$('qAySl').value=a;save()}}
+$('qAyah').addEventListener('input',ayahTyped);
+// Save everything the moment the app is closed or sent to the background
+function flushAll(){try{if(document.activeElement===$('qAyah'))ayahTyped();clearTimeout(posT);readerPos();save()}catch(e){}}
+addEventListener('pagehide',flushAll);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushAll()});addEventListener('beforeunload',flushAll);
 $('qAyah').addEventListener('focus',e=>{try{e.target.select()}catch(x){}});
 $('qAyah').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 $('qOpen').addEventListener('click',()=>{const p=S.lastPos;if(p&&QD[p.s])openSur(p.s,p.a)});
@@ -787,6 +802,20 @@ $('tFocus').addEventListener('click',()=>{renderFocus();$('focus').classList.add
 $('fExit').addEventListener('click',e=>{e.stopPropagation();$('focus').classList.remove('on');try{wl&&wl.release()}catch(x){}wl=null;all()});
 $('focus').addEventListener('click',()=>{$('tBtn').click();renderFocus()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('focus').classList.contains('on'))keepOn()});
+
+// ---- saving check: can this phone keep the app's data? ----
+async function storageCheck(){let ok=false,why='';
+ try{const k='nur-test',v=String(Date.now());localStorage.setItem(k,v);ok=localStorage.getItem(k)===v;localStorage.removeItem(k);if(!ok)why='read-back failed'}catch(e){why=(e&&e.name)||'blocked'}
+ if(saveErr){ok=false;why=why||saveErr}
+ let pers='';try{if(navigator.storage&&navigator.storage.persisted)pers=(await navigator.storage.persisted())?'kept permanently':'kept, but the phone may clear it if storage runs low'}catch(e){}
+ const inst=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
+ const has=(()=>{try{return !!localStorage.getItem(KEY)}catch(e){return false}})();
+ if(ok){$('scState').textContent='✓ Saving works on this phone';$('scState').style.color='var(--em)';
+  $('scInfo').textContent=(lastSaved?'Last saved at '+new Date(lastSaved).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'. ':'')+(has?'Your progress is stored. ':'')+(pers?'Data is '+pers+'. ':'')+(inst?'Running as the installed app.':'Running in the browser.')}
+ else{$('scState').textContent='✗ This phone is blocking the app from saving';$('scState').style.color='#c8371e';
+  $('scInfo').textContent='Your progress will reset when the app closes ('+why+'). On Android: open Chrome → ⋮ → Settings → Site settings → Third-party cookies / Cookies → allow, and check that this site is not blocked under “On-device site data”. Also turn off any “clear data on exit” or cleaner app for Chrome. Then close and reopen the app and tap Check again.'}
+ return ok}
+$('scRun').addEventListener('click',()=>{storageCheck()});
 $('bannerX').addEventListener('click',()=>$('banner').classList.remove('on'));
 function banner(t){$('bannerTxt').textContent=t;$('banner').classList.add('on');buzz([80,80,80])}
 function tick(){if(rollDay())all();const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
@@ -804,6 +833,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;
 $('installBtn').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('installBtn').style.display='none'});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('offlineMsg').textContent='Ready offline: all audio is saved on this phone.'}).catch(()=>{})}
 
+storageCheck().then(ok=>{if(!ok)banner('This phone is not letting the app save your progress. Open the Remind tab → Saving check.')});
 const installed=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
 if(installed){const c=$('install');if(c){c.querySelectorAll('ol, p[style*="font-weight:700"]').forEach(x=>x.style.display='none');const m=document.createElement('p');m.style.cssText='font-weight:700;margin:6px 0';m.textContent='✓ Installed on this phone.';c.querySelector('h2').after(m)}}
 try{if(!installed&&!localStorage.getItem('nur-tip')){localStorage.setItem('nur-tip','1');banner('Tip: add this app to your home screen. See the Remind tab for how.')}}catch(e){}
