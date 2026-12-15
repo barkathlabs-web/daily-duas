@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>try{var th=localStorage.getItem("nur-theme");if(th==="light"||th==="dark")document.documentElement.setAttribute("data-theme",th)}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daily Duas and Dhikr</title>
 <link rel="icon" href="icons/icon-192.png">
@@ -31,7 +32,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
 .btn{min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
-.btn.pri{background:var(--deep);color:#f6f1e7;border-color:var(--deep)}
+.btn.pri{background:light-dark(var(--deep),var(--em));color:light-dark(#f6f1e7,#0b1f1a);border-color:light-dark(var(--deep),var(--em))}
 .btn.wa{background:#1f9d55;color:#fff;border-color:#1f9d55}
 .mute{color:var(--mute);font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -168,8 +169,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </section>
 
 <section class="view" id="v-adhkar">
+  <div class="dsearch"><input id="dSearch" type="search" placeholder="Search all duas" aria-label="Search all duas" autocomplete="off"></div>
   <div class="seg" id="cats"></div>
   <style>
+  .dsearch{padding:12px 0 0}
+  .dsearch input{width:100%;font:inherit;font-size:16px;min-height:46px;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+  .dua h3{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .favb{flex:none;width:44px;height:44px;margin:-8px -8px 0 0;border:0;background:transparent;font-size:24px;line-height:1;color:var(--mute);cursor:pointer}
+  .favb.on{color:var(--gold)}
+  .dcat{font-size:12px;font-weight:700;color:var(--em);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
   .dopts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 0 2px}
   .dopts .sp{flex:1}
   .dsz{display:inline-flex;gap:6px;flex:none;margin-inline-start:auto}
@@ -196,6 +204,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <p class="mute" style="margin:4px 0 10px">The whole evening adhkar in one recording by Mishary Al-Afasy, 21 min. The app remembers where you stopped.</p>
     <audio controls preload="none" data-long="e" src="audio/evening-full.m4a" style="width:100%"></audio>
   </div>
+  <div id="dHad"></div>
   <div id="duas"></div>
 </section>
 
@@ -218,6 +227,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <div class="field"><label for="tSel">Dhikr</label><select id="tSel"></select></div>
     <div class="ar" id="tAr"></div>
     <div class="mute" id="tSrc" style="text-align:center;margin-top:-4px"></div>
+    <div style="text-align:center;margin-top:8px"><button class="btn pri" id="tPlay" style="display:none">▶ Listen</button></div>
     <div class="ringbox">
       <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--line)" stroke-width="5"/><circle id="ring" cx="50" cy="50" r="46" fill="none" stroke="var(--gold)" stroke-width="5" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289" style="transition:stroke-dashoffset .2s"/></svg>
       <button class="ringbtn" id="tBtn" aria-label="Count"><b id="tN">0</b><small id="tOf">of 33</small></button>
@@ -230,6 +240,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
       <label class="field" style="flex-direction:row;align-items:center;gap:8px">Target <input id="tTarget" type="number" min="1" max="10000" style="width:96px"></label>
     </div>
   </div>
+  <div id="tHad"></div>
 </section>
 
 <style>
@@ -246,6 +257,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .qrow{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
 </style>
 <section class="view" id="v-quran">
+  <div id="qHad"></div>
   <div class="card">
     <h2 style="font-size:20px">Today's reading</h2>
     <div class="qrow" style="margin-top:10px">
@@ -342,6 +354,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .kcount{width:170px;height:170px;border-radius:50%;border:0;background:var(--em);color:var(--bg);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 6px 20px rgba(0,0,0,.18);cursor:pointer}
 .kcount b{font-size:54px;line-height:1}.kcount span{font-size:15px;font-family:Amiri,'Traditional Arabic',serif}
 .kcount:active{transform:scale(.96)}
+.hbox{margin:12px 0;padding:14px 16px;border-radius:16px;background:light-dark(#fbf5e6,#1d2a22);border:1px solid light-dark(#ecdcb4,#3a3a26);border-inline-start:4px solid var(--gold)}
+.hbox .hlab{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.hbox .har{font-family:Amiri,'Traditional Arabic',serif;direction:rtl;text-align:right;font-size:20px;line-height:1.9;margin:4px 0}
+.hbox .hen{font-size:15px;line-height:1.5}
+.hbox .href{font-size:12.5px;color:var(--mute);margin-top:6px;font-weight:600}
+.hbox.sm{padding:10px 12px;margin:10px 0 0}.hbox.sm .har{font-size:18px}.hbox.sm .hen{font-size:14px}
 .kcele{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
 .kcele.on{display:flex}
 .kcele div{background:var(--card);border-radius:24px;padding:26px 30px;text-align:center;max-width:320px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
@@ -354,6 +372,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <div class="kidstars" aria-live="polite"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg><span id="kStars">0</span></div>
   </div>
   <div class="seg" id="kSeg" role="tablist"><button data-k="duas" class="on">My duas</button><button data-k="surahs">Short surahs</button><button data-k="salawat">Salawat</button><button data-k="deeds">Good deeds</button></div>
+  <div id="kHad"></div>
   <div id="kBody"></div>
 </section>
 <div class="kcele" id="kCele" role="dialog" aria-label="Well done"><div><div class="big">⭐</div><p id="kCeleTxt"></p><button class="btn pri" id="kCeleX">Alhamdulillah!</button></div></div>
@@ -361,6 +380,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <div class="card" id="langCard" data-notr>
     <h2 style="font-size:20px">Language · اللغة</h2>
     <div class="trow" style="justify-content:flex-start;gap:8px;margin-top:8px"><button class="btn" id="lgEn" lang="en">English</button><button class="btn" id="lgAr" lang="ar">العربية</button></div>
+  </div>
+  <div class="card" id="themeCard">
+    <h2 style="font-size:20px">Appearance</h2>
+    <div class="trow" style="justify-content:flex-start;gap:8px;margin-top:8px"><button class="btn" data-theme-set="auto">Auto</button><button class="btn" data-theme-set="light">☀️ Light</button><button class="btn" data-theme-set="dark">🌙 Dark</button></div>
+    <p class="mute" style="margin:8px 0 0">Auto follows your phone's setting.</p>
   </div>
   <div class="card">
     <h2 style="font-size:20px">Daily reminders</h2>
@@ -412,6 +436,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <label class="field" style="margin-top:10px">Asr<select id="pAsr" style="font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><option value="1">Standard (Shafi‘i, Maliki, Hanbali)</option><option value="2">Hanafi</option></select></label>
     <div class="field" style="margin-top:12px">Adjust minutes (+ later, − earlier)</div>
     <div id="pAdj" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px"></div>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+      <button class="btn pri" id="pCal">Add the next 30 days of prayer times to my calendar</button>
+      <p class="mute" id="pCalMsg" style="margin:8px 0 0">Your phone's calendar then alerts you at each prayer, even when this app is closed and there's no internet. Do this again once a month.</p>
+    </div>
     <label style="display:flex;align-items:center;gap:10px;margin-top:12px;min-height:44px"><input type="checkbox" id="pAlert" style="width:22px;height:22px;accent-color:var(--em)"> Alert at each prayer time while the app is open</label>
   </div>
   <div class="card" id="saveCheck">
@@ -665,7 +693,7 @@ let cur=null;
 let lastErr='';
 let repeatId=null,repeatCat=null;
 function countOne(id){const x=DUAS.find(q=>q.id===id),k=dk(repeatCat,id),xn=N(x,repeatCat);const c=S.done[k]||0;if(c<xn){S.done[k]=c+1;H().dh++}save();head();renderDuas();const more=(S.done[k]||0)<xn;if(!more)buzz([40,60,40]);return more}
-function playCount(id){if(repeatId===id){stopAll();playing=null;renderDuas();return}stopAll();repeatId=id;repeatCat=S.cat;playing=id;renderDuas();playFiles(id,AUD[id])}
+function playCount(id,cat){if(repeatId===id){stopAll();playing=null;renderDuas();return}stopAll();repeatId=id;repeatCat=cat||S.cat;playing=id;renderDuas();playFiles(id,AUD[id])}
 function stopAll(){repeatId=null;try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('audio[data-long]').forEach(o=>o.pause());if(cur){cur.pause();cur.onended=null;cur=null}}
 function playFiles(id,list,i=0){
  const go=(a,retry)=>{cur=a;try{a.currentTime=0}catch(e){}
@@ -690,24 +718,31 @@ function say(id){
   if(!arVoice)setTimeout(()=>{if(playing===id&&!speechSynthesis.speaking)banner('No Arabic voice on this phone. Tap "Listen to a reciter" instead.')},1500);
  }catch(e){playing=null;banner('Audio is not available here. Tap "Listen to a reciter" instead.')}
 }
-function renderDuas(){const np=document.getElementById('np');if(np){const d=playing&&DUAS.find(x=>x.id===playing);np.classList.toggle('on',!!d&&!document.getElementById('v-adhkar').classList.contains('on'));document.body.classList.toggle('np-on',np.classList.contains('on'));if(d)document.getElementById('npTxt').textContent='▶ '+d.t}const fm=document.getElementById('fullMorning');if(fm)fm.style.display=S.cat==='morning'?'block':'none';const fe=document.getElementById('fullEvening');if(fe)fe.style.display=S.cat==='evening'?'block':'none';
- $('cats').innerHTML=CATS.map(([k,l])=>`<button data-cat="${k}" class="${S.cat===k?'on':''}">${l}</button>`).join('');
+let dq='';
+const dNorm=s=>String(s||'').toLowerCase().replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[‘’'`ʿʾ-]/g,'').replace(/\s+/g,' ').trim();
+function renderDuas(){const np=document.getElementById('np');if(np){const d=playing&&DUAS.find(x=>x.id===playing);np.classList.toggle('on',!!d&&!document.getElementById('v-adhkar').classList.contains('on'));document.body.classList.toggle('np-on',np.classList.contains('on'));if(d)document.getElementById('npTxt').textContent='▶ '+d.t}const fm=document.getElementById('fullMorning');if(fm)fm.style.display=S.cat==='morning'&&!dq?'block':'none';const fe=document.getElementById('fullEvening');if(fe)fe.style.display=S.cat==='evening'&&!dq?'block':'none';
+ $('cats').innerHTML=CATS.map(([k,l])=>`<button data-cat="${k}" class="${S.cat===k&&!dq?'on':''}">${l}</button>`).join('')+`<button data-cat="fav" class="${S.cat==='fav'&&!dq?'on':''}">★ Favourites</button>`;
+ $('dHad').innerHTML=(!dq&&S.cat!=='fav')?hBox(S.cat):'';
  $('duas').className=(S.hideTr?'hide-tr ':'')+(S.hideEn?'hide-en':'');document.documentElement.style.setProperty('--dfs',(S.dfs||24)+'px');
  $('optTr').classList.toggle('on',!S.hideTr);$('optEn').classList.toggle('on',!S.hideEn);
- $('duas').innerHTML=inCat(S.cat).map(d=>{const n=N(d,S.cat),c=S.done[dk(S.cat,d.id)]||0,ok=c>=n;const voice=!AUD[d.id]&&d.q;return `<article class="card dua"><h3>${esc(d.t)}</h3><div class="ar">${esc(d.ar)}</div><p class="tr">${esc(d.tr)}</p><p class="en">${esc(d.en)}</p><div class="src">${esc(d.s)}</div>
+ const multi=!!dq||S.cat==='fav';S.fav=S.fav||{};
+ const list=dq?DUAS.filter(d=>dNorm([d.t,d.tr,d.en,d.ar,d.s,T(d.t)].join(' ')).includes(dNorm(dq))):S.cat==='fav'?DUAS.filter(d=>S.fav[d.id]):inCat(S.cat);
+ if(!list.length){$('duas').innerHTML=`<div class="card"><p class="mute" style="margin:0">${dq?'No duas found. Try another word.':'No favourites yet. Tap ☆ on any dua to add it here.'}</p></div>`;return}
+ $('duas').innerHTML=list.map(d=>{const cc=multi?(CATS.map(x=>x[0]).find(k=>d.c.includes(k))||'daily'):S.cat;const n=N(d,cc),c=S.done[dk(cc,d.id)]||0,ok=c>=n;const voice=!AUD[d.id]&&d.q;const fv=!!S.fav[d.id];return `<article class="card dua">${multi?`<div class="dcat">${esc((CATS.find(x=>x[0]===cc)||[0,''])[1])}</div>`:''}<h3><span>${esc(d.t)}</span><button class="favb${fv?' on':''}" data-fav="${d.id}" aria-pressed="${fv}" aria-label="${fv?'Remove from favourites':'Add to favourites'}">${fv?'★':'☆'}</button></h3><div class="ar">${esc(d.ar)}</div><p class="tr">${esc(d.tr)}</p><p class="en">${esc(d.en)}</p><div class="src">${esc(d.s)}</div>
  ${d.note&&d.note[S.cat]?`<p class="mute" style="margin:6px 0 0">${esc(d.note[S.cat])}</p>`:''}<div class="bar"><i style="width:${Math.min(100,c/n*100)}%"></i></div>
- <div class="aud">${voice?'':`<button class="btn play" data-say="${d.id}" aria-label="Play ${esc(d.t)}">${playing===d.id&&!repeatId?'■ Stop':'▶ Play'}</button>`}${AUD[d.id]&&n>1&&!ok?`<button class="btn" data-rep="${d.id}">${repeatId===d.id?'■ Stop counting':'↻ Play & count ×'+(n-c)}</button>`:''}${AUD[d.id]?`<span class="mute" style="align-self:center">Recitation: ${RECITER[d.id]}</span>`:`<a class="btn lnk" href="${listenUrl(d)}" target="_blank" rel="noopener">Listen to a reciter ↗</a>`}</div>
- <div class="drow"><span class="mute">${c} of ${n}${ok?' · done':''}</span><div class="cnt"><button class="small" data-sub="${d.id}" aria-label="Undo">−</button><button class="tap ${ok?'done':''}" data-add="${d.id}">${ok?'Done':'Tap +1'}</button></div></div></article>`}).join('');
+ <div class="aud">${voice?'':`<button class="btn play" data-say="${d.id}" aria-label="Play ${esc(d.t)}">${playing===d.id&&!repeatId?'■ Stop':'▶ Play'}</button>`}${AUD[d.id]&&n>1&&!ok?`<button class="btn" data-rep="${d.id}" data-c="${cc}">${repeatId===d.id?'■ Stop counting':'↻ Play & count ×'+(n-c)}</button>`:''}${AUD[d.id]?`<span class="mute" style="align-self:center">${/^Recitation/.test(RECITER[d.id])?RECITER[d.id]:'Recitation: '+RECITER[d.id]}</span>`:`<a class="btn lnk" href="${listenUrl(d)}" target="_blank" rel="noopener">Listen to a reciter ↗</a>`}</div>
+ <div class="drow"><span class="mute">${c} of ${n}${ok?' · done':''}</span><div class="cnt"><button class="small" data-sub="${d.id}" data-c="${cc}" aria-label="Undo">−</button><button class="tap ${ok?'done':''}" data-add="${d.id}" data-c="${cc}">${ok?'Done':'Tap +1'}</button></div></div></article>`}).join('');
 }
 
 function renderTas(){
  const t=TAS[S.tas.i];$('tAr').textContent=t[1];$('tAr').classList.toggle('long',t[1].length>40);$('tSrc').textContent=t[3]||'';$('tN').textContent=S.tas.n;$('tOf').textContent='of '+S.tas.target;
  $('tRounds').textContent='Rounds completed: '+S.tas.rounds;$('tTarget').value=S.tas.target;$('tSel').value=S.tas.i;
  $('ring').style.strokeDashoffset=289-289*Math.min(1,S.tas.n/S.tas.target);
+ const sal=/Salawat/.test(t[0]);$('tHad').innerHTML=hBox(sal?'salawat':'tasbeeh');$('tPlay').style.display=sal?'':'none';$('tPlay').textContent=playing==='kSal1'?'■ Stop':'▶ Listen';
 }
 $('tSel').innerHTML=TAS.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join('');
 
-function renderQuran(){
+function renderQuran(){$('qHad').innerHTML=hBox('quran');
  const h=H();$('qToday').textContent=h.pg;$('qGoalTxt').textContent=S.goal;$('qGoal').value=S.goal;
  $('qBar').style.width=Math.min(100,h.pg/S.goal*100)+'%';
  $('juz').innerHTML=[...Array(30)].map((_,i)=>`<button data-juz="${i}" class="${S.juz[i]?'on':''}" aria-label="Juz ${i+1}">${i+1}</button>`).join('');
@@ -797,10 +832,11 @@ document.addEventListener('click',e=>{
  if(d.go){S.cat=d.go;renderDuas();show('adhkar')}
  if('goq' in d)show('quran');
  if(d.say)say(d.say);
- if(d.cat){stopAll();playing=null;S.cat=d.cat;renderDuas();save()}
- if(d.add){const x=DUAS.find(q=>q.id===d.add),k=dk(S.cat,x.id),xn=N(x,S.cat);const c=S.done[k]||0;if(c<xn){S.done[k]=c+1;H().dh++;buzz(c+1===xn?[40,60,40]:15)}all()}
- if(d.sub){const k=dk(S.cat,d.sub);const c=S.done[k]||0;if(c>0){S.done[k]=c-1;H().dh=Math.max(0,H().dh-1)}all()}
- if(d.rep)playCount(d.rep);
+ if(d.cat){stopAll();playing=null;S.cat=d.cat;dq='';$('dSearch').value='';renderDuas();save()}
+ if(d.fav){S.fav=S.fav||{};S.fav[d.fav]=S.fav[d.fav]?0:1;if(!S.fav[d.fav])delete S.fav[d.fav];save();renderDuas()}
+ if(d.add){const cc=d.c||S.cat,x=DUAS.find(q=>q.id===d.add),k=dk(cc,x.id),xn=N(x,cc);const c=S.done[k]||0;if(c<xn){S.done[k]=c+1;H().dh++;buzz(c+1===xn?[40,60,40]:15)}all()}
+ if(d.sub){const k=dk(d.c||S.cat,d.sub);const c=S.done[k]||0;if(c>0){S.done[k]=c-1;H().dh=Math.max(0,H().dh-1)}all()}
+ if(d.rep)playCount(d.rep,d.c);
  if(d.pg){const h=H();h.pg=Math.max(0,h.pg+ +d.pg);all()}
  if(d.juz){const i=+d.juz;S.juz[i]=!S.juz[i];if(S.juz.filter(Boolean).length===30){S.kh++;S.juz=[];banner('Mabrook! Khatmah complete. Starting a new one.')}all()}
  if(d.hadj){S.hadj=Math.max(-2,Math.min(2,(S.hadj||0)+ +d.hadj));save();head();renderUp()}
@@ -812,6 +848,8 @@ $('tBtn').addEventListener('click',()=>{S.tas.n++;H().dh++;if(S.tas.n>=S.tas.tar
 $('tUndo').addEventListener('click',()=>{if(S.tas.n>0){S.tas.n--}else if(S.tas.rounds>0){S.tas.rounds--;S.tas.n=S.tas.target-1}else return;H().dh=Math.max(0,H().dh-1);all()});
 $('tReset').addEventListener('click',()=>{S.tas.n=0;S.tas.rounds=0;all()});
 $('tTarget').addEventListener('change',e=>{S.tas.target=Math.min(100000,Math.max(1,Math.round(+e.target.value)||33));if(S.tas.n>=S.tas.target)S.tas.n=0;all()});
+$('dSearch').addEventListener('input',e=>{dq=e.target.value.trim();stopAll();if(playing&&!repeatId)playing=null;renderDuas()});
+$('tPlay').addEventListener('click',()=>{stopAll();if(playing==='kSal1'){playing=null;renderTas();return}playing='kSal1';renderTas();playFiles('kSal1',AUD.kSal1)});
 $('tSel').addEventListener('change',e=>{S.tas.i=+e.target.value;S.tas.n=0;S.tas.rounds=0;S.tas.target=TAS[S.tas.i][2];all()});
 $('qGoal').addEventListener('change',e=>{S.goal=Math.min(604,Math.max(1,Math.round(+e.target.value)||5));all()});
 
@@ -864,6 +902,16 @@ function buildIcs(){const d=new Date(),day=ymd(d),now=new Date().toISOString().r
  S.rems.forEach((r,i)=>{if(r.on&&/^\d\d:\d\d$/.test(r.t))L=L.concat(ev('r'+i+'-'+r.t.replace(':',''),r.t,'FREQ=DAILY',r.l))});
  L=L.concat(ev('kahf-fri','09:00','FREQ=WEEKLY;BYDAY=FR','Read Surah Al-Kahf (Friday)'));
  L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n'}
+function buildPrayerIcs(days){const now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+ let L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Daily Duas//EN','CALSCALE:GREGORIAN','X-WR-CALNAME:'+icsEsc(L_('Prayer times'))];
+ for(let i=0;i<days;i++){const dt=new Date();dt.setHours(12,0,0,0);dt.setDate(dt.getDate()+i);const t=dayTimes(dt);if(!t)continue;
+  FIVE.forEach(k=>{const m=Math.round(t[k]*60),hh=pad(Math.floor(m/60)%24),mm=pad(m%60),title=L_(PN[k]);
+   L=L.concat(['BEGIN:VEVENT','UID:pray-'+ymd(dt)+'-'+k+'@daily-duas','DTSTAMP:'+now,'DTSTART:'+ymd(dt)+'T'+hh+mm+'00','DURATION:PT10M','SUMMARY:'+icsEsc(title),
+    'DESCRIPTION:'+icsEsc(L_('It is time for '+PN[k])),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(title),'TRIGGER:PT0M','END:VALARM','END:VEVENT'])})}
+ L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n'}
+const L_=s=>AR?T(s):s;
+$('pCal').addEventListener('click',()=>{if(!S.loc){$('pCalMsg').textContent='Set your location first.';return}
+ Promise.resolve().then(()=>download('prayer-times-30-days.ics',buildPrayerIcs(30),'text/calendar')).then(()=>{$('pCalMsg').textContent='Calendar file created. Open it and tap Add (on Android, open it with your calendar app).'}).catch(()=>{$('pCalMsg').textContent='The calendar file was not saved.'})});
 $('rCal').addEventListener('click',()=>{Promise.resolve().then(()=>download('daily-duas-reminders.ics',buildIcs(),'text/calendar')).then(()=>{$('rCalMsg').textContent='Calendar file created. Open it and tap Add (on Android, open it with your calendar app).'}).catch(()=>{$('rCalMsg').textContent='The calendar file was not saved.'})});
 const b64e=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
@@ -1039,7 +1087,7 @@ function renderPrayer(){const b=$('pBody');if(!b)return;pInit();
  const t=dayTimes(new Date()),nx=nextPrayer(),pr=S.pr[today()]||{};const now=new Date(),mins=now.getHours()*60+now.getMinutes();
  b.innerHTML=`<div class="pnext"><span><span class="mute" style="font-size:13px">Next prayer${nx.tomorrow?' (tomorrow)':''}</span><br><b>${PN[nx.k]} in ${dur(nx.m)}</b><br><span class="mute" style="font-size:13px">${esc(S.loc.name||'')} · Sunrise ${PT.fmt(t.sunrise)}</span></span></div><div class="pstrip">`+
   FIVE.map(k=>{const isNext=!nx.tomorrow&&nx.k===k;return `<div class="pcol${isNext?' nx':''}"><span class="n">${PN[k]}</span><span class="t">${PT.fmt(t[k])}</span><button class="pck${pr[k]?' on':''}" data-pray="${k}" aria-pressed="${!!pr[k]}" aria-label="Prayed ${PN[k]}">${pr[k]?'✓':''}</button></div>`}).join('')+
-  `</div><p class="mute" style="margin:8px 0 0;font-size:13px">${FIVE.filter(k=>pr[k]).length}/5 prayed today · ${esc(PT.METHODS[S.pset.method].name)}</p>`}
+  `</div><p class="mute" style="margin:8px 0 0;font-size:13px">${FIVE.filter(k=>pr[k]).length}/5 prayed today · ${esc(PT.METHODS[S.pset.method].name)}</p>`+hBox('prayer',1)}
 function renderPset(){if(!$('pMeth'))return;pInit();
  $('pMeth').innerHTML=Object.entries(PT.METHODS).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');$('pMeth').value=S.pset.method;$('pAsr').value=String(S.pset.asr);
  $('pCity').innerHTML='<option value="">—</option>'+CITIES.map((c,i)=>`<option value="${i}">${esc(c[0])}</option>`).join('');
@@ -1077,7 +1125,12 @@ function prayAlert(n,hm){if(!S.pset||!S.pset.alert||!S.loc)return;const t=dayTim
 const AR_D={
 'Today':'اليوم','Adhkar':'الأذكار','Tasbeeh':'التسبيح','Quran':'القرآن','Remind':'التذكير','Share':'مشاركة',
 'dhikr today':'ذكر اليوم','Quran pages':'صفحات القرآن','day streak':'أيام متتالية','pages':'صفحات','Dhikr':'الذكر',
-'Tip: install the app — see the Remind tab':'نصيحة: ثبّت التطبيق — راجع تبويب التذكير','Progress':'التقدم','Kids':'الأطفال',"Kids' corner":'ركن الأطفال','Learn, listen and collect stars':'تعلّم واستمع واجمع النجوم','My duas':'أدعيتي','Short surahs':'سور قصيرة','Good deeds':'الأعمال الطيبة',
+'Tip: install the app — see the Remind tab':'نصيحة: ثبّت التطبيق — راجع تبويب التذكير','Progress':'التقدم','Appearance':'المظهر','Auto':'تلقائي','☀️ Light':'☀️ فاتح','🌙 Dark':'🌙 داكن',"Auto follows your phone's setting.":'التلقائي يتبع إعداد هاتفك.',
+'Search all duas':'ابحث في كل الأدعية','★ Favourites':'★ المفضلة','No duas found. Try another word.':'لم يتم العثور على أدعية. جرّب كلمة أخرى.','No favourites yet. Tap ☆ on any dua to add it here.':'لا توجد مفضلة بعد. اضغط ☆ على أي دعاء لإضافته هنا.',
+'Add to favourites':'أضف إلى المفضلة','Remove from favourites':'أزل من المفضلة',
+'Add the next 30 days of prayer times to my calendar':'أضف مواقيت الصلاة لـ30 يومًا القادمة إلى تقويمي',
+"Your phone's calendar then alerts you at each prayer, even when this app is closed and there's no internet. Do this again once a month.":'سيُنبّهك تقويم هاتفك عند كل صلاة حتى لو كان التطبيق مغلقًا ودون إنترنت. كرّر ذلك مرة كل شهر.',
+'Set your location first.':'حدّد موقعك أولًا.','Kids':'الأطفال',"Kids' corner":'ركن الأطفال','Learn, listen and collect stars':'تعلّم واستمع واجمع النجوم','My duas':'أدعيتي','Short surahs':'سور قصيرة','Good deeds':'الأعمال الطيبة',
 'When I wake up':'عند الاستيقاظ','Salawat':'الصلاة على النبي','Short salawat (easy to start with)':'الصلاة على النبي المختصرة (سهلة للبداية)','Salat al-Ibrahimiyyah':'الصلاة الإبراهيمية','Salat al-Ibrahimiyyah (second wording)':'الصلاة الإبراهيمية (الصيغة الثانية)',
 'Hisn al-Muslim · morning and evening, 10 times':'حصن المسلم · في الصباح والمساء عشر مرات','Bukhari · said in the prayer after the tashahhud':'البخاري · تُقال في الصلاة بعد التشهد','This is the salawat the Prophet ﷺ taught his companions.':'هذه الصلاة التي علّمها النبي ﷺ أصحابه.',
 'My salawat today':'صلاتي على النبي اليوم','Say a salawat, then tap the button. Every 10 is a star.':'صلِّ على النبي ثم اضغط الزر. كل عشر صلوات نجمة.','Count one salawat':'عدّ صلاة واحدة','Forgot at the start? Say: Bismillahi awwalahu wa akhirahu (بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ)':'نسيت في أوله؟ قل: بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ','Going to the toilet':'دخول الخلاء والخروج منه','Going into the toilet':'دعاء دخول الخلاء','Before eating':'قبل الطعام','Dua for my parents':'الدعاء للوالدين','▶ Listen':'▶ استمع','☆ I learned it':'☆ حفظته','⭐ I learned it!':'⭐ حفظته!',
@@ -1230,6 +1283,7 @@ function kCard(id,ci,icon,title,arHtml,trs,en,src,note){
   <div class="kbtns"><button class="btn pri" data-kplay="${id}">${pl?'■ Stop':'▶ Listen'}</button><button class="btn klearn${on?' on':''}" data-klearn="${id}" aria-pressed="${on}">${on?'⭐ I learned it!':'☆ I learned it'}</button></div></div>`}
 function renderKids(){if(!$('kBody'))return;const k=kInit();$('kStars').textContent=kStars();
  document.querySelectorAll('#kSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.k===kTab);b.setAttribute('aria-selected',b.dataset.k===kTab)});
+ $('kHad').innerHTML=hBox({duas:'kduas',surahs:'quran',salawat:'salawat',deeds:'deeds'}[kTab]);
  const hide=(S.hideTr?' hide-tr':'')+(S.hideEn?' hide-en':'');$('kBody').className=hide.trim();
  if(kTab==='duas'){$('kBody').innerHTML=KDUA.map((x,i)=>{const d=kDua(x);let ar;
    if(d.quran){const [s,a]=d.quran;ar=`<div class="ar">${esc(QD[s].ayat[a-1])}</div>`}
@@ -1255,6 +1309,37 @@ $('kBody').addEventListener('click',e=>{const k=kInit();
  if(e.target.closest('#kSalUndo')){const t=today();k.sal=k.sal||{};if(k.sal[t]>0){k.sal[t]--;save();renderKids()}return}
  const d=e.target.closest('[data-kdeed]');if(d){const before=kStars(),t=today();k.deeds[t]=k.deeds[t]||{};k.deeds[t][d.dataset.kdeed]=k.deeds[t][d.dataset.kdeed]?0:1;if(k.deeds[t][d.dataset.kdeed])buzz(30);save();renderKids();kCele(before)}});
 $('kCeleX').addEventListener('click',()=>$('kCele').classList.remove('on'));
+(()=>{const cur=()=>{try{return localStorage.getItem('nur-theme')||'auto'}catch(e){return 'auto'}};
+ const paint=()=>{const v=cur();document.querySelectorAll('[data-theme-set]').forEach(b=>{b.classList.toggle('pri',b.dataset.themeSet===v);b.setAttribute('aria-pressed',String(b.dataset.themeSet===v))})};
+ document.querySelectorAll('[data-theme-set]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.themeSet;try{localStorage.setItem('nur-theme',v)}catch(e){}
+  if(v==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',v);paint()}));paint()})();
+
+// ---------- Motivating hadith (all from Sahih al-Bukhari / Sahih Muslim) ----------
+const HAD={
+ morning:{ar:'مَنْ قَالَهَا مِنَ النَّهَارِ مُوقِنًا بِهَا فَمَاتَ مِنْ يَوْمِهِ قَبْلَ أَنْ يُمْسِيَ فَهُوَ مِنْ أَهْلِ الْجَنَّةِ',
+  en:'About Sayyid al-Istighfar: “Whoever says it during the day with firm faith in it, and dies that day before the evening, will be among the people of Paradise.”',ref:'Sahih al-Bukhari 6306',refAr:'صحيح البخاري 6306'},
+ evening:{ar:'وَمَنْ قَالَهَا مِنَ اللَّيْلِ وَهُوَ مُوقِنٌ بِهَا فَمَاتَ قَبْلَ أَنْ يُصْبِحَ فَهُوَ مِنْ أَهْلِ الْجَنَّةِ',
+  en:'About Sayyid al-Istighfar: “Whoever says it at night with firm faith in it, and dies before the morning, will be among the people of Paradise.”',ref:'Sahih al-Bukhari 6306',refAr:'صحيح البخاري 6306'},
+ salah:{ar:'مَنْ سَبَّحَ اللَّهَ فِي دُبُرِ كُلِّ صَلاَةٍ ثَلاَثًا وَثَلاَثِينَ وَحَمِدَ اللَّهَ ثَلاَثًا وَثَلاَثِينَ وَكَبَّرَ اللَّهَ ثَلاَثًا وَثَلاَثِينَ فَتِلْكَ تِسْعَةٌ وَتِسْعُونَ وَقَالَ تَمَامَ الْمِائَةِ لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَىْءٍ قَدِيرٌ غُفِرَتْ خَطَايَاهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ',
+  en:'“Whoever glorifies Allah after every prayer 33 times, praises Him 33 times and declares His greatness 33 times, and completes the hundred with ‘La ilaha illallahu wahdahu la sharika lah…’, his sins will be forgiven even if they are like the foam of the sea.”',ref:'Sahih Muslim 597',refAr:'صحيح مسلم 597'},
+ daily:{ar:'مَثَلُ الَّذِي يَذْكُرُ رَبَّهُ وَالَّذِي لاَ يَذْكُرُ مَثَلُ الْحَىِّ وَالْمَيِّتِ',
+  en:'“The example of the one who remembers his Lord and the one who does not is like the living and the dead.”',ref:'Sahih al-Bukhari 6407',refAr:'صحيح البخاري 6407'},
+ sleep:{ar:'مَنْ قَرَأَ بِالآيَتَيْنِ مِنْ آخِرِ سُورَةِ الْبَقَرَةِ فِي لَيْلَةٍ كَفَتَاهُ',
+  en:'“Whoever recites the last two verses of Surat al-Baqarah at night, they will be enough for him.”',ref:'Sahih al-Bukhari 5009',refAr:'صحيح البخاري 5009'},
+ tasbeeh:{ar:'كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ',
+  en:'“Two words are light on the tongue, heavy on the scale and beloved to the Most Merciful: SubhanAllahi wa bihamdihi, SubhanAllahil-‘Azim.”',ref:'Sahih al-Bukhari 6406 · Sahih Muslim 2694',refAr:'صحيح البخاري 6406 · صحيح مسلم 2694'},
+ quran:{ar:'اقْرَءُوا الْقُرْآنَ فَإِنَّهُ يَأْتِي يَوْمَ الْقِيَامَةِ شَفِيعًا لأَصْحَابِهِ',
+  en:'“Recite the Quran, for on the Day of Resurrection it will come as an intercessor for those who recite it.”',ref:'Sahih Muslim 804',refAr:'صحيح مسلم 804'},
+ salawat:{ar:'مَنْ صَلَّى عَلَيَّ وَاحِدَةً صَلَّى اللَّهُ عَلَيْهِ عَشْرًا',
+  en:'“Whoever sends blessings upon me once, Allah will send blessings upon him ten times.”',ref:'Sahih Muslim 408',refAr:'صحيح مسلم 408'},
+ prayer:{ar:'أَيُّ الْعَمَلِ أَحَبُّ إِلَى اللَّهِ؟ قَالَ: الصَّلاَةُ عَلَى وَقْتِهَا',
+  en:'“Which deed is most beloved to Allah?” He said: “Prayer at its proper time.”',ref:'Sahih al-Bukhari 527',refAr:'صحيح البخاري 527'},
+ deeds:{ar:'أَيُّ الْعَمَلِ أَحَبُّ إِلَى اللَّهِ؟ قَالَ: الصَّلاَةُ عَلَى وَقْتِهَا، قَالَ: ثُمَّ أَيٌّ؟ قَالَ: ثُمَّ بِرُّ الْوَالِدَيْنِ',
+  en:'“Which deed is most beloved to Allah?” He said: “Prayer at its proper time.” “Then what?” He said: “Being good to your parents.”',ref:'Sahih al-Bukhari 527',refAr:'صحيح البخاري 527'},
+ kduas:{ar:'أَحَبُّ الأَعْمَالِ أَدْوَمُهَا إِلَى اللَّهِ، وَإِنْ قَلَّ',
+  en:'“The deeds most beloved to Allah are those done regularly, even if they are small.” Learn a little every day!',ref:'Sahih al-Bukhari 6464',refAr:'صحيح البخاري 6464'}
+};
+function hBox(k,small){const x=HAD[k];if(!x)return '';return `<aside class="hbox${small?' sm':''}" data-notr><div class="hlab">${AR?'من السنة النبوية':'Hadith'}</div><div class="har">${esc(x.ar)}</div>${AR?'':`<div class="hen">${esc(x.en)}</div>`}<div class="href">${esc(AR?x.refAr:x.ref)}</div></aside>`}
 $('bannerX').addEventListener('click',()=>$('banner').classList.remove('on'));
 function banner(t){$('bannerTxt').textContent=t;$('banner').classList.add('on');buzz([80,80,80])}
 function tick(){if(rollDay())all();const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
