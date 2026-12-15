@@ -178,6 +178,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   .chip.on::before{content:'✓ ';color:var(--em)}
   #duas .ar{font-size:var(--dfs,24px)}
   #duas.hide-tr .tr,#duas.hide-en .en{display:none}
+  #kBody.hide-tr .tr,#kBody.hide-en .en{display:none}
   </style>
   <div class="dopts">
     <button class="chip" id="optTr" aria-pressed="true">Transliteration</button>
@@ -317,6 +318,42 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   </div>
 </section>
 
+<style>
+.kidhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.kidstars{display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px;color:var(--gold)}
+.kidstars svg{width:30px;height:30px;fill:var(--gold)}
+.kcard{border-radius:22px;padding:18px;margin:12px 0;border:1px solid var(--line)}
+.kc0{background:light-dark(#fff4dc,#2d2716)}.kc1{background:light-dark(#e4f3ec,#15332b)}.kc2{background:light-dark(#e7effc,#18263a)}
+.kc3{background:light-dark(#fbe9ee,#35202a)}.kc4{background:light-dark(#efe9fb,#261f38)}.kc5{background:light-dark(#e6f5f7,#143034)}
+.kcard h3{margin:0 0 6px;font-size:20px;display:flex;align-items:center;gap:8px}
+.kcard .ar{font-size:28px;line-height:2;margin:6px 0}
+.kcard .kar-s{font-size:16px;color:var(--mute);font-family:Manrope,system-ui,sans-serif;direction:ltr;text-align:start}
+.kbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.kbtns .btn{min-height:48px;border-radius:999px;padding:10px 18px;font-size:16px}
+.kbtns .klearn.on{background:var(--gold);border-color:var(--gold);color:#1b1407}
+.knote{font-size:14px;color:var(--mute);margin-top:6px}
+.kdeed{display:flex;align-items:center;gap:12px;min-height:58px;width:100%;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:8px 14px;margin:8px 0;font-size:17px;font-weight:600;text-align:start}
+.kdeed .kdi{font-size:24px;width:32px;text-align:center}
+.kdeed .kdt{flex:1}
+.kdeed .kdc{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:18px}
+.kdeed.on{border-color:var(--gold);background:light-dark(#fff4dc,#2d2716)}.kdeed.on .kdc{background:var(--gold);border-color:var(--gold);color:#1b1407}
+.kweek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px;text-align:center;font-size:12px;color:var(--mute)}
+.kweek b{display:block;font-size:16px;color:var(--ink)}
+.kcele{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
+.kcele.on{display:flex}
+.kcele div{background:var(--card);border-radius:24px;padding:26px 30px;text-align:center;max-width:320px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.kcele .big{font-size:54px;line-height:1}
+.kcele p{font-size:20px;font-weight:800;margin:10px 0 14px}
+</style>
+<section class="view" id="v-kids">
+  <div class="card kidhead">
+    <div><h1 style="font-size:26px">Kids' corner</h1><p class="mute" style="margin:4px 0 0">Learn, listen and collect stars</p></div>
+    <div class="kidstars" aria-live="polite"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg><span id="kStars">0</span></div>
+  </div>
+  <div class="seg" id="kSeg" role="tablist"><button data-k="duas" class="on">My duas</button><button data-k="surahs">Short surahs</button><button data-k="deeds">Good deeds</button></div>
+  <div id="kBody"></div>
+</section>
+<div class="kcele" id="kCele" role="dialog" aria-label="Well done"><div><div class="big">⭐</div><p id="kCeleTxt"></p><button class="btn pri" id="kCeleX">Alhamdulillah!</button></div></div>
 <section class="view" id="v-remind">
   <div class="card" id="langCard" data-notr>
     <h2 style="font-size:20px">Language · اللغة</h2>
@@ -368,6 +405,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <p class="mute" id="pLocMsg" style="margin:6px 0 0"></p>
     <label class="field" style="margin-top:10px">Or choose a city<select id="pCity" style="font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></select></label>
     <label class="field" style="margin-top:10px">Calculation method<select id="pMeth" style="font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></select></label>
+    <p class="mute" id="pBhNote" style="display:none;margin:6px 0 0">Bahrain official times apply to places in Bahrain only. Elsewhere the app uses Muslim World League.</p>
     <label class="field" style="margin-top:10px">Asr<select id="pAsr" style="font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><option value="1">Standard (Shafi‘i, Maliki, Hanbali)</option><option value="2">Hanafi</option></select></label>
     <div class="field" style="margin-top:12px">Adjust minutes (+ later, − earlier)</div>
     <div id="pAdj" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px"></div>
@@ -446,7 +484,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </main>
 
 <style>
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
 nav.tabs button{border:0;background:transparent;min-height:52px;font-size:12px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px}
 nav.tabs button.on{color:var(--em)}
 nav.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -500,6 +538,7 @@ nav.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1
   <button data-v="adhkar"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 1 0 6 9 7 7 0 1 1-6-9z"/></svg>Adhkar</button>
   <button data-v="tasbeeh"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="18" cy="10" r="2"/><circle cx="16" cy="17" r="2"/><circle cx="8" cy="17" r="2"/><circle cx="6" cy="10" r="2"/></svg>Tasbeeh</button>
   <button data-v="quran"><svg viewBox="0 0 24 24"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/></svg>Quran</button>
+  <button data-v="kids"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Kids</button>
   <button data-v="remind"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>Remind</button>
 </nav>
 
@@ -615,7 +654,7 @@ function renderPlan(){
 
 const QREF={kursi:'2/255',quls:'112',rabbana:'2/201',baqarah:'2/285-286'};
 function listenUrl(d){return QREF[d.id]?'https://quran.com/'+QREF[d.id]:'https://www.youtube.com/results?search_query='+encodeURIComponent(d.ar.split(/[،,•]/)[0]+' '+d.t+' dua')}
-const AUD={home:['audio/home2.mp3'],kursi:['audio/2-255.mp3'],quls:['audio/112.mp3','audio/113.mp3','audio/114.mp3'],rabbana:['audio/2-201.mp3'],istighfar:['audio/sayyid-istighfar.mp3'],hasbi:['audio/hasbi.mp3'],bismillah:['audio/bismillah.mp3'],radhitu:['audio/radhitu.mp3'],subhan100:['audio/subhan100.mp3'],tahlil:['audio/tahlil.mp3'],kalimat:['audio/kalimat.mp3'],s33:['audio/s33.mp3'],h33:['audio/h33.mp3'],a33:['audio/a33.mp3'],tamam:['audio/tahlil-salah.mp3'],astaghfir:['audio/astaghfir1.mp3'],wake:['audio/wake1.mp3'],antassalam:['audio/antassalam.mp3'],sleepTas:['audio/fatimah.mp3'],eat:['audio/eat.mp3'],sleep:['audio/sleep.mp3'],baqarah:['audio/2-285.mp3','audio/2-286.mp3']};
+const AUD={kEat:['audio/kid-eat.m4a'],kToilet:['audio/kid-toilet.m4a'],kParents:['audio/kid-parents.m4a'],kS1:['audio/kid-001.m4a'],kS103:['audio/kid-103.m4a'],kS108:['audio/kid-108.m4a'],kS110:['audio/kid-110.m4a'],kS112:['audio/112.mp3'],kS113:['audio/113.mp3'],kS114:['audio/114.mp3'],home:['audio/home2.mp3'],kursi:['audio/2-255.mp3'],quls:['audio/112.mp3','audio/113.mp3','audio/114.mp3'],rabbana:['audio/2-201.mp3'],istighfar:['audio/sayyid-istighfar.mp3'],hasbi:['audio/hasbi.mp3'],bismillah:['audio/bismillah.mp3'],radhitu:['audio/radhitu.mp3'],subhan100:['audio/subhan100.mp3'],tahlil:['audio/tahlil.mp3'],kalimat:['audio/kalimat.mp3'],s33:['audio/s33.mp3'],h33:['audio/h33.mp3'],a33:['audio/a33.mp3'],tamam:['audio/tahlil-salah.mp3'],astaghfir:['audio/astaghfir1.mp3'],wake:['audio/wake1.mp3'],antassalam:['audio/antassalam.mp3'],sleepTas:['audio/fatimah.mp3'],eat:['audio/eat.mp3'],sleep:['audio/sleep.mp3'],baqarah:['audio/2-285.mp3','audio/2-286.mp3']};
 const RECITER={kursi:'Mishary Alafasy',quls:"Sa'ad Al-Ghamdi",rabbana:'Mishary Alafasy',istighfar:'Hisn al-Muslim audio'};['hasbi','bismillah','radhitu','subhan100','tahlil','kalimat','s33','h33','a33','tamam'].forEach(k=>RECITER[k]='Hisn al-Muslim audio · plays once');['astaghfir','wake','home','antassalam'].forEach(k=>RECITER[k]='Hisn al-Muslim audio · plays once');RECITER.sleepTas='Hisn al-Muslim audio · each phrase once';RECITER.eat='Hisn al-Muslim audio · plays once';RECITER.sleep='Recitation · plays once';RECITER.baqarah='Mishary Alafasy';
 const cache={};
 Object.values(AUD).flat().forEach(src=>{try{const a=new Audio();a.preload='auto';a.src=src;cache[src]=a}catch(e){}});
@@ -737,7 +776,7 @@ function renderRems(){
  $('rems').innerHTML=S.rems.map((r,i)=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) 56px 44px;gap:6px;margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--line);align-items:center"><input aria-label="Reminder name" data-rl="${i}" value="${esc(r.l)}" style="grid-column:1/-1;font:inherit;font-size:16px;min-height:44px;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><input aria-label="Time" type="time" data-rt="${i}" value="${esc(r.t)}" style="font:inherit;font-size:16px;min-height:44px;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><button class="small" data-ron="${i}" aria-label="On or off" style="${r.on?'background:var(--em);color:var(--bg)':''}">${r.on?'On':'Off'}</button><button class="small" data-rdel="${i}" aria-label="Delete">✕</button></div>`).join('')||'<p class="mute">No reminders yet.</p>';
 }
 
-function all(){rollDay();head();try{renderPrayer();renderPset()}catch(e){console.error(e)}renderPlan();renderDuas();renderTas();renderQuran();renderSur();renderAll();renderPos();renderRems();renderUp();renderCal();renderPlanK();save()}
+function all(){rollDay();head();try{renderPrayer();renderPset()}catch(e){console.error(e)}renderPlan();renderDuas();renderTas();renderQuran();renderSur();renderAll();renderPos();renderRems();renderUp();renderCal();renderPlanK();try{renderKids()}catch(e){console.error(e)}save()}
 
 function show(v){document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===(v==='reader'?'quran':v)));
  $('title').textContent=v==='reader'&&QD[curSur]?'Surah '+QD[curSur].en:{today:'Today',adhkar:'Adhkar',tasbeeh:'Tasbeeh',quran:'Quran',remind:'Reminders'}[v];document.querySelector('.top').classList.toggle('compact',v!=='today');renderDuas();scrollTo(0,0)}
@@ -912,6 +951,11 @@ const PT = (() => {
     egypt:   { name: 'Egyptian Authority',   fajr: 19.5, isha: 17.5 },
     karachi: { name: 'Karachi (Pakistan, India)', fajr: 18, isha: 18 },
     isna:    { name: 'ISNA (North America)', fajr: 15,   isha: 15 },
+    // Bahrain's official calendar (Supreme Council for Islamic Affairs, "Al Zubarah and Bahrain Calendar" method):
+    // Isha at 18 degrees; fixed points in the Kingdom; times rounded down. Offsets fitted to the official 1448 AH calendar.
+    bahrain: { name: 'Bahrain (official calendar)', fajr: 17.9, isha: 18, fixed: { lat: 26.2, lng: 50.5876 },
+               lats: { fajr: 26.25, sunrise: 26.2, dhuhr: 26.2, asr: 26.2, maghrib: 26.15, isha: 26.15 },
+               off: { fajr: -0.86, sunrise: -0.35, dhuhr: 1.66, asr: 0.57, maghrib: 1.11, isha: -0.3 }, floor: true },
   };
   function julian(y, m, d) { if (m <= 2) { y -= 1; m += 12; } const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4); return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5; }
   function sun(jd) {
@@ -921,8 +965,11 @@ const PT = (() => {
     return { decl: asin(sin(e) * sin(L)), eqt: q / 15 - fix(RA, 24) };
   }
   // times: {date: Date (local calendar day), lat, lng, tz (hours), method, asr: 1|2, adj: {fajr: min, …}}
-  function times({ y, m, d, lat, lng, tz, method = 'umm', asr = 1, adj = {}, ramadan = false }) {
+  function times(o) {
+    let { y, m, d, lat, lng, tz, method = 'umm', asr = 1, adj = {}, ramadan = false, _lat } = o;
     const M = METHODS[method] || METHODS.mwl;
+    if (M.lats && _lat === undefined) { const r = {}; for (const k in M.lats) r[k] = times({ ...o, _lat: M.lats[k] })[k]; return r; }
+    if (M.fixed) { lat = _lat !== undefined ? _lat : M.fixed.lat; lng = M.fixed.lng; }
     const jd = julian(y, m, d) - lng / (15 * 24);
     const midDay = t => fix(12 - sun(jd + t).eqt, 24);
     const angleTime = (angle, t, ccw) => {
@@ -952,7 +999,7 @@ const PT = (() => {
     if (typeof M.isha === 'number' && (isNaN(T.isha) || fix(T.isha - T.maghrib, 24) > M.isha / 60 * night)) T.isha = T.maghrib + M.isha / 60 * night;
     const out = {};
     for (const k of Object.keys(T)) {
-      let h = T[k] + tz - lng / 15 + (adj[k] || 0) / 60;
+      let h = T[k] + tz - lng / 15 + ((adj[k] || 0) + ((M.off && M.off[k]) || 0) - (M.floor ? 0.5 : 0)) / 60;
       out[k] = fix(h, 24);
     }
     return out;  // decimal hours, local time
@@ -967,11 +1014,19 @@ const PT = (() => {
 const CITIES=[['Manama, Bahrain',26.2235,50.5876],['Muharraq, Bahrain',26.2572,50.6119],['Riffa, Bahrain',26.13,50.555],['Isa Town, Bahrain',26.1736,50.5478],['Makkah',21.4225,39.8262],['Madinah',24.4686,39.6142],['Riyadh',24.7136,46.6753],['Jeddah',21.4858,39.1925],['Dammam',26.4207,50.0888],['Kuwait City',29.3759,47.9774],['Doha',25.2854,51.531],['Dubai',25.2048,55.2708],['Abu Dhabi',24.4539,54.3773],['Sharjah',25.3463,55.4209],['Muscat',23.588,58.3829],['Cairo',30.0444,31.2357],['Amman',31.9454,35.9284],['Istanbul',41.0082,28.9784],['Karachi',24.8607,67.0011],['Lahore',31.5204,74.3587],['Islamabad',33.6844,73.0479],['Delhi',28.6139,77.209],['Mumbai',19.076,72.8777],['Hyderabad',17.385,78.4867],['Kochi',9.9312,76.2673],['Kozhikode',11.2588,75.7804],['Chennai',13.0827,80.2707],['Dhaka',23.8103,90.4125],['Jakarta',-6.2088,106.8456],['Kuala Lumpur',3.139,101.6869],['London',51.5074,-0.1278],['New York',40.7128,-74.006],['Toronto',43.6532,-79.3832]];
 const PK=['fajr','sunrise','dhuhr','asr','maghrib','isha'],PN={fajr:'Fajr',sunrise:'Sunrise',dhuhr:'Dhuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha'},FIVE=['fajr','dhuhr','asr','maghrib','isha'];
 function defMethod(){let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
- return /Riyadh|Bahrain|Aden/.test(z)?'umm':/Dubai/.test(z)?'uae':/Kuwait/.test(z)?'kuwait':/Qatar/.test(z)?'qatar':/Muscat/.test(z)?'gulf':/Cairo/.test(z)?'egypt':/Karachi|Kolkata|Calcutta|Dhaka/.test(z)?'karachi':/^America\//.test(z)?'isna':'mwl'}
-function pInit(){S.pset=Object.assign({method:defMethod(),asr:1,adj:{},alert:true},S.pset||{});S.pr=S.pr||{}}
+ return /Bahrain/.test(z)?'bahrain':/Riyadh|Aden/.test(z)?'umm':/Dubai/.test(z)?'uae':/Kuwait/.test(z)?'kuwait':/Qatar/.test(z)?'qatar':/Muscat/.test(z)?'gulf':/Cairo/.test(z)?'egypt':/Karachi|Kolkata|Calcutta|Dhaka/.test(z)?'karachi':/^America\//.test(z)?'isna':'mwl'}
+function pInit(){S.pset=Object.assign({method:defMethod(),asr:1,adj:{},alert:true},S.pset||{});S.pr=S.pr||{};
+ if(!S.pset.mv){if(S.pset.method==='umm'&&defMethod()==='bahrain')S.pset.method='bahrain';S.pset.mv=2}}
+// Official Bahraini calendar 1448 AH (Supreme Council for Islamic Affairs): the few days where it differs by a minute from the calculation
+const BH_FIX={"2026-06-26":[5,1],"2026-07-05":[1,-1],"2026-07-12":[1,-1],"2026-07-20":[0,1],"2026-08-22":[0,1],"2026-08-27":[5,1],"2026-09-11":[2,1],"2026-09-25":[1,1],"2026-09-28":[2,1],"2026-10-02":[1,1],"2026-10-21":[2,1],"2026-10-30":[2,1],"2026-11-07":[2,1],"2026-11-10":[3,1],"2026-11-13":[3,1],"2026-11-14":[1,1],"2026-11-17":[3,1],"2026-11-18":[5,1],"2026-11-24":[2,1],"2026-12-01":[0,-1,3,1],"2026-12-14":[0,-1],"2026-12-19":[3,1],"2026-12-28":[0,-1],"2027-01-06":[0,-1],"2027-01-22":[0,-1],"2027-01-26":[4,-1],"2027-01-30":[5,-1],"2027-01-31":[0,-1],"2027-02-03":[4,-1],"2027-02-19":[4,-1],"2027-03-04":[3,-1],"2027-03-10":[5,-1],"2027-03-12":[3,-1],"2027-03-17":[1,-1],"2027-03-25":[3,-1],"2027-03-27":[5,-1],"2027-04-03":[5,-1],"2027-04-09":[2,1],"2027-05-07":[1,-1]};
+const inBahrain=L=>L&&L.lat>25.5&&L.lat<26.8&&L.lng>50.2&&L.lng<50.95;
 function dayTimes(dt){pInit();const L=S.loc;if(!L)return null;const tz=-new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),12).getTimezoneOffset()/60;
  let ram=false;try{const hp=hParts(dt);ram=!!hp&&hp.m===9}catch(e){}
- return PT.times({y:dt.getFullYear(),m:dt.getMonth()+1,d:dt.getDate(),lat:L.lat,lng:L.lng,tz,method:S.pset.method,asr:+S.pset.asr,adj:S.pset.adj||{},ramadan:ram})}
+ const meth=S.pset.method==='bahrain'&&!inBahrain(L)?'mwl':S.pset.method;
+ const t=PT.times({y:dt.getFullYear(),m:dt.getMonth()+1,d:dt.getDate(),lat:L.lat,lng:L.lng,tz,method:meth,asr:+S.pset.asr,adj:S.pset.adj||{},ramadan:ram});
+ if(meth==='bahrain'&&tz===3){const f=BH_FIX[dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')];
+  if(f)for(let i=0;i<f.length;i+=2){const k=PK[f[i]];if(k==='asr'&&+S.pset.asr!==1)continue;t[k]+=f[i+1]/60}}
+ return t}
 function nextPrayer(){const now=new Date(),t=dayTimes(now);if(!t)return null;const mins=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
  for(const k of PK){if(k==='sunrise')continue;const m=Math.round(t[k]*60);if(m>mins)return {k,m:m-mins}}
  const tm=new Date(now);tm.setDate(now.getDate()+1);const t2=dayTimes(tm);return {k:'fajr',m:Math.round(t2.fajr*60)+1440-mins,tomorrow:true}}
@@ -989,13 +1044,14 @@ function renderPset(){if(!$('pMeth'))return;pInit();
  const tzH=-new Date().getTimezoneOffset()/60,far=S.loc&&Math.abs(S.loc.lng/15-tzH)>2.5;
  $('pLocMsg').textContent=S.loc?`Location: ${S.loc.name||'My location'} (${(+S.loc.lat).toFixed(3)}, ${(+S.loc.lng).toFixed(3)})`+(far?' — note: times are shown in this phone’s own clock, and this place looks to be in a different time zone.':''):'No location set yet.';
  $('pAdj').innerHTML=FIVE.map(k=>`<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:12px;padding:4px 4px 4px 12px"><span>${PN[k]}</span><input type="number" inputmode="numeric" data-adj="${k}" value="${(S.pset.adj||{})[k]||0}" style="width:72px;font:inherit;font-size:16px;min-height:40px;text-align:center;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></label>`).join('');
- $('pAlert').checked=!!S.pset.alert}
+ $('pAlert').checked=!!S.pset.alert;
+ const bn=$('pBhNote');if(bn)bn.style.display=S.pset.method==='bahrain'&&S.loc&&!inBahrain(S.loc)?'block':'none'}
 const setLoc=(lat,lng,name)=>{S.loc={lat,lng,name};save();renderPset();renderPrayer();renderQibla()};
 $('pGps').addEventListener('click',()=>{if(!navigator.geolocation){$('pLocMsg').textContent='Location is not available here. Choose a city instead.';return}
  $('pLocMsg').textContent='Finding your location…';navigator.geolocation.getCurrentPosition(p=>setLoc(+p.coords.latitude.toFixed(4),+p.coords.longitude.toFixed(4),'My location'),
   e=>{$('pLocMsg').textContent='Could not get your location ('+(e&&e.code===1?'permission denied':'not available')+'). Choose a city instead.'},{enableHighAccuracy:false,timeout:20000,maximumAge:86400000})});
 $('pCity').addEventListener('change',e=>{const c=CITIES[+e.target.value];if(e.target.value!==''&&c)setLoc(c[1],c[2],c[0])});
-$('pMeth').addEventListener('change',e=>{S.pset.method=e.target.value;save();renderPrayer()});
+$('pMeth').addEventListener('change',e=>{S.pset.method=e.target.value;save();renderPrayer();renderPset()});
 $('pAsr').addEventListener('change',e=>{S.pset.asr=+e.target.value;save();renderPrayer()});
 $('pAdj').addEventListener('change',e=>{const k=e.target.dataset.adj;if(!k)return;S.pset.adj=S.pset.adj||{};S.pset.adj[k]=Math.max(-60,Math.min(60,Math.round(+e.target.value)||0));e.target.value=S.pset.adj[k];save();renderPrayer()});
 $('pAlert').addEventListener('change',e=>{S.pset.alert=e.target.checked;save()});
@@ -1018,7 +1074,11 @@ function prayAlert(n,hm){if(!S.pset||!S.pset.alert||!S.loc)return;const t=dayTim
 const AR_D={
 'Today':'اليوم','Adhkar':'الأذكار','Tasbeeh':'التسبيح','Quran':'القرآن','Remind':'التذكير','Share':'مشاركة',
 'dhikr today':'ذكر اليوم','Quran pages':'صفحات القرآن','day streak':'أيام متتالية','pages':'صفحات','Dhikr':'الذكر',
-'Tip: install the app — see the Remind tab':'نصيحة: ثبّت التطبيق — راجع تبويب التذكير','Progress':'التقدم','Install app':'تثبيت التطبيق','Once installed, the app and all its audio work without internet.':'بعد التثبيت يعمل التطبيق وكل صوتياته دون إنترنت.','Ready offline: all audio is saved on this phone.':'جاهز دون إنترنت: كل الصوتيات محفوظة على هذا الهاتف.','Last 7 days and calendar':'آخر 7 أيام والتقويم','Tip: add this app to your home screen. See the Remind tab for how.':'نصيحة: أضف التطبيق إلى الشاشة الرئيسية. الطريقة في تبويب التذكير.','OK':'حسنًا',
+'Tip: install the app — see the Remind tab':'نصيحة: ثبّت التطبيق — راجع تبويب التذكير','Progress':'التقدم','Kids':'الأطفال',"Kids' corner":'ركن الأطفال','Learn, listen and collect stars':'تعلّم واستمع واجمع النجوم','My duas':'أدعيتي','Short surahs':'سور قصيرة','Good deeds':'الأعمال الطيبة',
+'When I wake up':'عند الاستيقاظ','Forgot at the start? Say: Bismillahi awwalahu wa akhirahu (بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ)':'نسيت في أوله؟ قل: بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ','Going to the toilet':'دخول الخلاء والخروج منه','Before eating':'قبل الطعام','Dua for my parents':'الدعاء للوالدين','▶ Listen':'▶ استمع','☆ I learned it':'☆ حفظته','⭐ I learned it!':'⭐ حفظته!',
+'The dua for parents is at the end of this ayah.':'الدعاء للوالدين في آخر هذه الآية.','Recitation: Mishary Alafasy.':'التلاوة: مشاري العفاسي.',"Today's good deeds":'أعمالي الطيبة اليوم','This week':'هذا الأسبوع',
+'I prayed my prayers':'صلّيت صلواتي','I said Bismillah before eating':'قلت بسم الله قبل الأكل','I said As-salamu ‘alaykum':'ألقيت السلام','I helped my parents':'ساعدت والديّ','I read or listened to Quran':'قرأت القرآن أو استمعت إليه','I was kind and said thank you':'كنت لطيفًا وقلت شكرًا',
+'Alhamdulillah!':'الحمد لله!','Well done':'أحسنت','Quran 17:24':'القرآن 17:24','Bukhari, Muslim · Abu Dawud, Tirmidhi':'البخاري، مسلم · أبو داود، الترمذي','Install app':'تثبيت التطبيق','Once installed, the app and all its audio work without internet.':'بعد التثبيت يعمل التطبيق وكل صوتياته دون إنترنت.','Ready offline: all audio is saved on this phone.':'جاهز دون إنترنت: كل الصوتيات محفوظة على هذا الهاتف.','Last 7 days and calendar':'آخر 7 أيام والتقويم','Tip: add this app to your home screen. See the Remind tab for how.':'نصيحة: أضف التطبيق إلى الشاشة الرئيسية. الطريقة في تبويب التذكير.','OK':'حسنًا',
 'Prayer times':'مواقيت الصلاة','Qibla':'القبلة','Next prayer':'الصلاة القادمة','Next prayer (tomorrow)':'الصلاة القادمة (غدًا)',
 'Fajr':'الفجر','Sunrise':'الشروق','Dhuhr':'الظهر','Asr':'العصر','Maghrib':'المغرب','Isha':'العشاء',
 'Set location':'حدّد الموقع','Set your location once to see prayer times. It works offline afterwards.':'حدّد موقعك مرة واحدة لترى مواقيت الصلاة، وبعدها تعمل دون إنترنت.',
@@ -1026,7 +1086,7 @@ const AR_D={
 'Use my location':'استخدم موقعي','Or choose a city':'أو اختر مدينة','Calculation method':'طريقة الحساب','Adjust minutes (+ later, − earlier)':'تعديل الدقائق (+ تأخير، − تقديم)',
 'Standard (Shafi‘i, Maliki, Hanbali)':'الجمهور (الشافعي، المالكي، الحنبلي)','Hanafi':'الحنفي','Alert at each prayer time while the app is open':'تنبيه عند كل صلاة أثناء فتح التطبيق',
 'No location set yet.':'لم يُحدَّد الموقع بعد.','Finding your location…':'جارٍ تحديد موقعك…','My location':'موقعي','Location is not available here. Choose a city instead.':'الموقع غير متاح هنا. اختر مدينة بدلًا من ذلك.',
-'Umm al-Qura (Makkah)':'أم القرى (مكة)','Gulf region':'منطقة الخليج','Kuwait':'الكويت','Qatar':'قطر','UAE (GAIAE)':'الإمارات','Muslim World League':'رابطة العالم الإسلامي','Egyptian Authority':'الهيئة المصرية العامة للمساحة','Karachi (Pakistan, India)':'كراتشي (باكستان، الهند)','ISNA (North America)':'أمريكا الشمالية (ISNA)',
+'Bahrain (official calendar)':'التقويم البحريني الرسمي','Umm al-Qura (Makkah)':'أم القرى (مكة)','Bahrain official times apply to places in Bahrain only. Elsewhere the app uses Muslim World League.':'مواقيت التقويم البحريني الرسمي خاصة بمملكة البحرين، وفي غيرها يستخدم التطبيق طريقة رابطة العالم الإسلامي.','Gulf region':'منطقة الخليج','Kuwait':'الكويت','Qatar':'قطر','UAE (GAIAE)':'الإمارات','Muslim World League':'رابطة العالم الإسلامي','Egyptian Authority':'الهيئة المصرية العامة للمساحة','Karachi (Pakistan, India)':'كراتشي (باكستان، الهند)','ISNA (North America)':'أمريكا الشمالية (ISNA)',
 'Manama, Bahrain':'المنامة، البحرين','Muharraq, Bahrain':'المحرق، البحرين','Riffa, Bahrain':'الرفاع، البحرين','Isa Town, Bahrain':'مدينة عيسى، البحرين','Makkah':'مكة المكرمة','Madinah':'المدينة المنورة','Riyadh':'الرياض','Jeddah':'جدة','Dammam':'الدمام','Kuwait City':'مدينة الكويت','Doha':'الدوحة','Dubai':'دبي','Abu Dhabi':'أبوظبي','Sharjah':'الشارقة','Muscat':'مسقط','Cairo':'القاهرة','Amman':'عمّان','Istanbul':'إسطنبول','Karachi':'كراتشي','Lahore':'لاهور','Islamabad':'إسلام آباد','Delhi':'دلهي','Mumbai':'مومباي','Hyderabad':'حيدر آباد','Kochi':'كوتشي','Kozhikode':'كاليكوت','Chennai':'تشيناي','Dhaka':'دكا','Jakarta':'جاكرتا','Kuala Lumpur':'كوالالمبور','London':'لندن','New York':'نيويورك','Toronto':'تورونتو',
 'Qibla direction':'اتجاه القبلة','Close':'إغلاق','Start compass':'تشغيل البوصلة','N':'ش','Hold the phone flat and turn slowly…':'ضع الهاتف مستويًا واستدر ببطء…','✓ You are facing the Qibla':'✓ أنت مستقبل القبلة','Compass not available. Use the degrees above.':'البوصلة غير متاحة. استخدم الدرجات أعلاه.',
 'Set your location first (Remind → Prayer times settings).':'حدّد موقعك أولًا (التذكير ← إعدادات مواقيت الصلاة).',
@@ -1088,7 +1148,7 @@ const AR_P=[
 [/^(\d+) ayat$/,m=>`${m[1]} آية`],[/^(\d+) of (\d+)$/,m=>`${m[1]} من ${m[2]}`],[/^of (\d+)$/,m=>`من ${m[1]}`],[/^(\d+)\/(\d+) pages$/,m=>`${m[1]}/${m[2]} صفحات`],[/^(\d+) days?$/,m=>`${m[1]} يوم`],
 [/^(\d+)\/5 prayed today$/,m=>`صُلّيت ${m[1]} من 5 اليوم`],
 [/^(Fajr|Dhuhr|Asr|Maghrib|Isha) in (?:(\d+) h )?(\d+) min$/,m=>`${AR_D[m[1]]} بعد ${m[2]?m[2]+' س ':''}${m[3]} د`],
-[/^Sunrise (\S+)$/,m=>`الشروق ${m[1]}`],[/^((?:✓ )?\d+\/\d+) p$/,m=>`${m[1]} ص`],[/^Ayah (\d+)$/,m=>`الآية ${m[1]}`],[/^\+1 juz \((\d+)\)$/,m=>`+1 جزء (${m[1]})`],[/^Recitation: (.+)$/,m=>`التلاوة: ${T(m[1])}`],[/^Juz (\d+)$/,m=>`الجزء ${m[1]}`],[/^Prayed (\w+)$/,m=>`صليت ${AR_D[m[1]]||m[1]}`],[/^Play (.+)$/,m=>`تشغيل ${T(m[1])}`],
+[/^Sunrise (\S+)$/,m=>`الشروق ${m[1]}`],[/^((?:✓ )?\d+\/\d+) p$/,m=>`${m[1]} ص`],[/^Surah (.+)$/,m=>`سورة ${T(m[1])}`],[/^(\d+) of (\d+) done · each one is a star$/,m=>`${m[1]} من ${m[2]} · لكل عمل نجمة`],[/^Masha’Allah! (\d+) stars!$/,m=>`ما شاء الله! ${m[1]} نجمة!`],[/^(.+) · (\d+) ayat$/,m=>`${m[1]} · ${m[2]} آيات`],[/^Ayah (\d+)$/,m=>`الآية ${m[1]}`],[/^\+1 juz \((\d+)\)$/,m=>`+1 جزء (${m[1]})`],[/^Recitation: (.+)$/,m=>`التلاوة: ${T(m[1])}`],[/^Juz (\d+)$/,m=>`الجزء ${m[1]}`],[/^Prayed (\w+)$/,m=>`صليت ${AR_D[m[1]]||m[1]}`],[/^Play (.+)$/,m=>`تشغيل ${T(m[1])}`],
 [/^↻ Play & count ×(\d+)$/,m=>`↻ تشغيل وعدّ ×${m[1]}`],[/^Rounds completed: (\d+)$/,m=>`الدورات المكتملة: ${m[1]}`],
 [/^Last saved at (.+?)\.$/,m=>`آخر حفظ ${m[1]}.`],
 [/^Location: (.+?) \(([-\d.]+), ([-\d.]+)\)(.*)$/,m=>`الموقع: ${T(m[1])} (${m[2]}، ${m[3]})${m[4]?' — ملاحظة: الأوقات حسب ساعة هذا الهاتف، ويبدو أن هذا المكان في منطقة زمنية مختلفة.':''}`],
@@ -1126,6 +1186,56 @@ const L=s=>AR?T(s):s;
  $('lgEn').classList.toggle('pri',!AR);$('lgAr').classList.toggle('pri',AR);$('lgEn').setAttribute('aria-pressed',String(!AR));$('lgAr').setAttribute('aria-pressed',String(AR));
  const set=a=>{if(a===AR)return;try{localStorage.setItem('nur-lang',a?'ar':'en')}catch(e){}S.hideTr=a;S.hideEn=a;remL(a);save();try{flushAll()}catch(e){}location.reload()};
  $('lgEn').addEventListener('click',()=>set(false));$('lgAr').addEventListener('click',()=>set(true))})();
+
+// ---------- Kids' corner ----------
+const KDUA=[
+ {id:'wake',i:'🌅',t:'When I wake up'},
+ {id:'kToilet',i:'🚪',t:'Going to the toilet',ar:'بِسْمِ اللَّهِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ',
+  tr:'Going in: Bismillah, Allahumma inni a‘udhu bika minal-khubuthi wal-khaba’ith',
+  ar2:'غُفْرَانَكَ',tr2:'Coming out: Ghufranak',
+  en:'Going in: In the name of Allah. O Allah, I seek Your protection from all bad things. Coming out: I ask for Your forgiveness.',s:'Bukhari, Muslim · Abu Dawud, Tirmidhi'},
+ {id:'kEat',i:'🍽️',t:'Before eating',ar:'بِسْمِ اللَّهِ',tr:'Bismillah',en:'In the name of Allah.',s:'Abu Dawud, Tirmidhi',
+  note:'Forgot at the start? Say: Bismillahi awwalahu wa akhirahu (بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ)'},
+ {id:'eat',i:'😋',t:'After eating'},
+ {id:'home',i:'🏠',t:'Leaving home'},
+ {id:'kParents',i:'❤️',t:'Dua for my parents',quran:[17,24],tr:'…Rabbir-hamhuma kama rabbayani saghira',
+  en:'“My Lord, have mercy on them, as they raised me when I was small.”',s:'Quran 17:24',note:'The dua for parents is at the end of this ayah.'},
+ {id:'sleep',i:'🌙',t:'Before sleeping'}
+];
+const KSUR=[1,103,108,110,112,113,114];
+const KDEED=[['pray','🕌','I prayed my prayers'],['bism','🍽️','I said Bismillah before eating'],['salam','👋','I said As-salamu ‘alaykum'],['help','🤲','I helped my parents'],['quran','📖','I read or listened to Quran'],['kind','😊','I was kind and said thank you']];
+let kTab='duas';
+function kInit(){S.kids=S.kids||{};S.kids.learned=S.kids.learned||{};S.kids.deeds=S.kids.deeds||{};return S.kids}
+function kStars(){const k=kInit();let n=Object.values(k.learned).filter(Boolean).length;for(const d in k.deeds)n+=Object.values(k.deeds[d]).filter(Boolean).length;return n}
+function kDua(x){const d=DUAS.find(z=>z.id===x.id)||{};return Object.assign({},d,x)}
+function kCard(id,ci,icon,title,arHtml,trs,en,src,note){
+ const k=kInit(),on=!!k.learned[id],pl=playing===id;
+ return `<div class="kcard kc${ci%6}"><h3><span aria-hidden="true">${icon}</span>${esc(title)}</h3>${arHtml}
+  ${trs.map(t=>`<div class="tr">${esc(t)}</div>`).join('')}${en?`<div class="en">${esc(en)}</div>`:''}
+  ${note?`<div class="knote">${esc(note)}</div>`:''}${src?`<div class="knote">${esc(src)}</div>`:''}
+  <div class="kbtns"><button class="btn pri" data-kplay="${id}">${pl?'■ Stop':'▶ Listen'}</button><button class="btn klearn${on?' on':''}" data-klearn="${id}" aria-pressed="${on}">${on?'⭐ I learned it!':'☆ I learned it'}</button></div></div>`}
+function renderKids(){if(!$('kBody'))return;const k=kInit();$('kStars').textContent=kStars();
+ document.querySelectorAll('#kSeg button').forEach(b=>{b.classList.toggle('on',b.dataset.k===kTab);b.setAttribute('aria-selected',b.dataset.k===kTab)});
+ const hide=(S.hideTr?' hide-tr':'')+(S.hideEn?' hide-en':'');$('kBody').className=hide.trim();
+ if(kTab==='duas'){$('kBody').innerHTML=KDUA.map((x,i)=>{const d=kDua(x);let ar;
+   if(d.quran){const [s,a]=d.quran;ar=`<div class="ar">${esc(QD[s].ayat[a-1])}</div>`}
+   else ar=`<div class="ar">${esc(d.ar)}</div>`+(d.ar2?`<div class="ar">${esc(d.ar2)}</div>`:'');
+   return kCard(d.id,i,d.i,d.t,ar,[d.tr,d.tr2].filter(Boolean),d.en,d.s,d.note)}).join('')}
+ else if(kTab==='surahs'){$('kBody').innerHTML=KSUR.map((s,i)=>{const q=QD[s];if(!q)return'';
+   const ar=(q.bas?`<div class="ar" style="text-align:center">${esc(q.bas)}</div>`:'')+`<div class="ar">${q.ayat.map((a,j)=>esc(a)+' <span style="color:var(--gold)">﴿'+arNum(j+1)+'﴾</span>').join(' ')}</div>`;
+   return kCard('kS'+s,i+1,'📖','Surah '+q.en,ar,[],'',q.ar+' · '+q.n+' ayat','')}).join('')+'<p class="mute" style="margin:10px 4px">Recitation: Mishary Alafasy.</p>'}
+ else{const t=today(),dd=k.deeds[t]||{},n=KDEED.filter(([id])=>dd[id]).length;
+   const days=[...Array(7)].map((_,i)=>{const x=new Date();x.setDate(x.getDate()-6+i);const key=today(x),c=Object.values(k.deeds[key]||{}).filter(Boolean).length;return `<div>${x.toLocaleDateString(LOC,{weekday:'short'})}<b>${c?'⭐'+c:'·'}</b></div>`}).join('');
+   $('kBody').innerHTML=`<div class="card"><h2 style="font-size:20px">Today's good deeds</h2><p class="mute" style="margin:4px 0 6px">${n} of ${KDEED.length} done · each one is a star</p>`+
+   KDEED.map(([id,ic,l])=>`<button class="kdeed${dd[id]?' on':''}" data-kdeed="${id}" aria-pressed="${!!dd[id]}"><span class="kdi" aria-hidden="true">${ic}</span><span class="kdt">${esc(l)}</span><span class="kdc">${dd[id]?'⭐':''}</span></button>`).join('')+
+   `<h2 style="font-size:18px;margin-top:16px">This week</h2><div class="kweek">${days}</div></div>`}}
+function kCele(before){const n=kStars();if(Math.floor(n/10)>Math.floor(before/10)){$('kCeleTxt').textContent=`Masha’Allah! ${Math.floor(n/10)*10} stars!`;$('kCele').classList.add('on');buzz([60,60,120])}}
+$('kSeg').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;kTab=b.dataset.k;stopAll();if(playing){playing=null}renderKids()});
+$('kBody').addEventListener('click',e=>{const k=kInit();
+ const p=e.target.closest('[data-kplay]');if(p){const id=p.dataset.kplay;stopAll();if(playing===id){playing=null;renderKids();return}playing=id;renderKids();playFiles(id,AUD[id]);return}
+ const l=e.target.closest('[data-klearn]');if(l){const before=kStars();k.learned[l.dataset.klearn]=k.learned[l.dataset.klearn]?0:1;if(k.learned[l.dataset.klearn])buzz(30);save();renderKids();kCele(before);return}
+ const d=e.target.closest('[data-kdeed]');if(d){const before=kStars(),t=today();k.deeds[t]=k.deeds[t]||{};k.deeds[t][d.dataset.kdeed]=k.deeds[t][d.dataset.kdeed]?0:1;if(k.deeds[t][d.dataset.kdeed])buzz(30);save();renderKids();kCele(before)}});
+$('kCeleX').addEventListener('click',()=>$('kCele').classList.remove('on'));
 $('bannerX').addEventListener('click',()=>$('banner').classList.remove('on'));
 function banner(t){$('bannerTxt').textContent=t;$('banner').classList.add('on');buzz([80,80,80])}
 function tick(){if(rollDay())all();const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
