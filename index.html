@@ -131,9 +131,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   .pck{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:transparent;font-size:20px;font-weight:800;color:var(--bg);cursor:pointer}
   .pck.on{background:var(--em);border-color:var(--em)}
   .lang-ar .prow.nx .pn::after{content:'  •  القادمة'}
-  .pstrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin-inline:-8px;margin-top:10px;text-align:center}
+  .pstrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-inline:-10px;margin-top:10px;text-align:center}
   .pcol{border-radius:12px;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
-  .pcol .n{font-size:clamp(13.5px,3.9vw,15px);font-weight:600;white-space:nowrap;color:var(--ink);letter-spacing:-.1px}.pcol .t{font-weight:500;font-variant-numeric:tabular-nums;font-size:clamp(14.5px,4.1vw,16px);color:var(--ink)}
+  .pcol .n{font-size:clamp(11.5px,3.15vw,15px);font-weight:600;white-space:nowrap;color:var(--ink);letter-spacing:-.1px}.pcol .t{font-weight:500;font-variant-numeric:tabular-nums;font-size:clamp(12.5px,3.6vw,16px);color:var(--ink)}
+  .pcol.sr .n,.pcol.sr .t,.pcol.sr .sun{color:var(--gold)}.pcol.sr .sun{width:34px;height:34px;margin-top:4px;display:grid;place-items:center;font-size:20px;line-height:1}
   .pcol.nx{background:light-dark(#e3efe9,#1d4a3f)}.pcol.nx .n,.pcol.nx .t{color:var(--em);font-weight:700}
   .pcol .pck{width:34px;height:34px;border-radius:50%;font-size:16px;margin-top:4px}
   #progCard[open] .chev{transform:rotate(180deg)}
@@ -359,6 +360,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .hbox .har{font-family:Amiri,'Traditional Arabic',serif;direction:rtl;text-align:right;font-size:20px;line-height:1.9;margin:4px 0}
 .hbox .hen{font-size:15px;line-height:1.5}
 .hbox .href{font-size:12.5px;color:var(--mute);margin-top:6px;font-weight:600}
+.ar{font-size:calc(24px*var(--ts,1))}.kcard .ar{font-size:calc(28px*var(--ts,1))}#duas .ar{font-size:calc(var(--dfs,24px)*var(--ts,1))}.tlabel .ar{font-size:calc(28px*var(--ts,1))}.tlabel .ar.long{font-size:calc(20px*var(--ts,1))}
+.dua .tr{font-size:calc(15px*var(--ts,1))}.dua .en,.kcard .en,.kcard .tr{font-size:calc(16px*var(--ts,1))}.kcard .kar-s{font-size:calc(16px*var(--ts,1))}
+.hbox .har{font-size:calc(20px*var(--ts,1))}.hbox .hen{font-size:calc(15px*var(--ts,1))}
+.pextra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px;text-align:center}
+.pextra span{border:1px solid var(--line);border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;gap:1px}
+.pextra small{font-size:12.5px;color:var(--mute);font-weight:600;white-space:nowrap}.pextra b{font-variant-numeric:tabular-nums;font-size:15px;font-weight:600}
+.pinfo{margin-top:6px;font-size:13.5px;color:var(--mute)}.pinfo summary{cursor:pointer;color:var(--em);font-weight:600;min-height:32px;display:flex;align-items:center}.pinfo p{margin:4px 0}
+.upn{display:block;font-size:13.5px;color:var(--mute);margin-top:3px;line-height:1.5}
 .hbox.sm{padding:10px 12px;margin:10px 0 0}.hbox.sm .har{font-size:18px}.hbox.sm .hen{font-size:14px}
 .kcele{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
 .kcele.on{display:flex}
@@ -385,6 +394,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <h2 style="font-size:20px">Appearance</h2>
     <div class="trow" style="justify-content:flex-start;gap:8px;margin-top:8px"><button class="btn" data-theme-set="auto">Auto</button><button class="btn" data-theme-set="light">☀️ Light</button><button class="btn" data-theme-set="dark">🌙 Dark</button></div>
     <p class="mute" style="margin:8px 0 0">Auto follows your phone's setting.</p>
+    <div class="field" style="margin-top:14px">Text size</div>
+    <div class="trow" id="tsRow" style="justify-content:flex-start;gap:8px;margin-top:6px"><button class="btn" data-ts="1" style="font-size:15px;min-width:52px" aria-label="Normal text">A</button><button class="btn" data-ts="1.15" style="font-size:18px;min-width:52px" aria-label="Large text">A</button><button class="btn" data-ts="1.3" style="font-size:21px;min-width:52px" aria-label="Larger text">A</button><button class="btn" data-ts="1.5" style="font-size:24px;min-width:52px" aria-label="Largest text">A</button></div>
+    <p class="mute" style="margin:8px 0 0">Makes the duas, Kids corner and hadith text bigger. The Quran page has its own A− / A+.</p>
   </div>
   <div class="card">
     <h2 style="font-size:20px">Daily reminders</h2>
@@ -942,7 +954,9 @@ function renderUp(){const key=today()+'|'+(S.hadj||0);if(upCache===key)return;up
  if(hm.d>=13&&hm.d<=15&&hm.m!==9)out.push(`Tomorrow is ${hm.d} ${hMonth(tm)} · white days fast (13–15)`);
  if((tm.getDay()===1||tm.getDay()===4)&&hm.m!==9)out.push(`Tomorrow is ${wd} · Sunnah fast`);
  if(t.getDay()===5)out.push('Today is Friday · read Surah Al-Kahf');
- $('up').innerHTML=out.map(s=>`<div class="up"><i></i><span>${esc(s)}</span></div>`).join('');$('upCard').style.display='none'}
+ const monL=(tm.getDay()===1&&hm.m!==9)?`Tomorrow is ${wd} · Sunnah fast`:null;
+ const monN=`<small class="upn" data-notr>${AR?'سُئِلَ صلى الله عليه وسلم عَنْ صَوْمِ الاِثْنَيْنِ فَقَالَ: «فِيهِ وُلِدْتُ وَفِيهِ أُنْزِلَ عَلَيَّ» — صحيح مسلم 1162':'Asked about fasting on Monday, the Prophet (peace be upon him) said: “That is the day I was born, and the day revelation came to me.” — Sahih Muslim 1162'}</small>`;
+ $('up').innerHTML=out.map(s=>`<div class="up"><i></i><span>${esc(s)}${s===monL?monN:''}</span></div>`).join('');$('upCard').style.display='none'}
 // ---- monthly calendar ----
 const HMS=AR?['محرم','صفر','ربيع ١','ربيع ٢','جمادى ١','جمادى ٢','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة']:['Muh.','Safar','Rab. I','Rab. II','Jum. I','Jum. II','Rajab','Sha‘b.','Ramad.','Shaw.','Dhu Q.','Dhu H.'];
 let calOff=0;
@@ -1082,12 +1096,21 @@ function nextPrayer(){const now=new Date(),t=dayTimes(now);if(!t)return null;con
  for(const k of PK){if(k==='sunrise')continue;const m=Math.round(t[k]*60);if(m>mins)return {k,m:m-mins}}
  const tm=new Date(now);tm.setDate(now.getDate()+1);const t2=dayTimes(tm);return {k:'fajr',m:Math.round(t2.fajr*60)+1440-mins,tomorrow:true}}
 const dur=m=>{m=Math.max(1,Math.ceil(m));const hh=Math.floor(m/60),mm=m%60;return hh?`${hh} h ${mm} min`:`${mm} min`};
+function nightRow(t){try{const tm=new Date();tm.setDate(tm.getDate()+1);const t2=dayTimes(tm);
+ const night=(t2.fajr+24)-t.maghrib;if(!(night>6&&night<16))return '';
+ const duha=t.sunrise+15/60,mid=t.maghrib+night/2,third=t.maghrib+night*2/3;
+ const c=(l,v)=>`<span><small>${l}</small><b>${PT.fmt(v)}</b></span>`;
+ return `<div class="pextra" data-notr>${c(AR?'الضحى':'Duha',duha)}${c(AR?'منتصف الليل':'Midnight',mid)}${c(AR?'الثلث الأخير':'Last third',third)}</div>`+
+ `<details class="pinfo" data-notr><summary>${AR?'عن هذه الأوقات':'About these times'}</summary>`+
+ (AR?`<p><b>الضحى:</b> يبدأ بعد ارتفاع الشمس، نحو ربع ساعة بعد الشروق.</p><p><b>منتصف الليل:</b> نهاية وقت العشاء المختار؛ قال صلى الله عليه وسلم: «وَوَقْتُ صَلاَةِ الْعِشَاءِ إِلَى نِصْفِ اللَّيْلِ» (صحيح مسلم 612).</p><p><b>الثلث الأخير:</b> وقت التهجد والدعاء؛ ينزل ربنا كل ليلة إلى السماء الدنيا حين يبقى ثلث الليل الآخر (صحيح البخاري 1145، صحيح مسلم 758).</p><p>الليل محسوب من المغرب إلى فجر الغد.</p>`
+ :`<p><b>Duha:</b> starts once the sun has risen, about 15 minutes after sunrise.</p><p><b>Midnight:</b> the end of the preferred time for Isha. The Prophet (peace be upon him) said: “The time of Isha is until the middle of the night” (Sahih Muslim 612).</p><p><b>Last third:</b> the best time for Tahajjud and dua. Our Lord descends every night to the lowest heaven when the last third of the night remains, saying: “Who is calling upon Me, that I may answer him?” (Sahih al-Bukhari 1145, Sahih Muslim 758).</p><p>The night is counted from Maghrib to tomorrow's Fajr.</p>`)+
+ `</details>`}catch(e){return ''}}
 function renderPrayer(){const b=$('pBody');if(!b)return;pInit();
  if(!S.loc){b.innerHTML='<p class="mute" style="margin:6px 0 10px">Set your location once to see prayer times. It works offline afterwards.</p><button class="btn pri" id="pSetup">Set location</button>';return}
  const t=dayTimes(new Date()),nx=nextPrayer(),pr=S.pr[today()]||{};const now=new Date(),mins=now.getHours()*60+now.getMinutes();
- b.innerHTML=`<div class="pnext"><span><span class="mute" style="font-size:13px">Next prayer${nx.tomorrow?' (tomorrow)':''}</span><br><b>${PN[nx.k]} in ${dur(nx.m)}</b><br><span class="mute" style="font-size:13px">${esc(S.loc.name||'')} · Sunrise ${PT.fmt(t.sunrise)}</span></span></div><div class="pstrip">`+
-  FIVE.map(k=>{const isNext=!nx.tomorrow&&nx.k===k;return `<div class="pcol${isNext?' nx':''}"><span class="n">${PN[k]}</span><span class="t">${PT.fmt(t[k])}</span><button class="pck${pr[k]?' on':''}" data-pray="${k}" aria-pressed="${!!pr[k]}" aria-label="Prayed ${PN[k]}">${pr[k]?'✓':''}</button></div>`}).join('')+
-  `</div><p class="mute" style="margin:8px 0 0;font-size:13px">${FIVE.filter(k=>pr[k]).length}/5 prayed today · ${esc(PT.METHODS[S.pset.method].name)}</p>`+hBox('prayer',1)}
+ b.innerHTML=`<div class="pnext"><span><span class="mute" style="font-size:13px">Next prayer${nx.tomorrow?' (tomorrow)':''}</span><br><b>${PN[nx.k]} in ${dur(nx.m)}</b><br><span class="mute" style="font-size:13px">${esc(S.loc.name||'')}</span></span></div><div class="pstrip">`+
+  PK.map(k=>{if(k==='sunrise')return `<div class="pcol sr"><span class="n">${PN.sunrise}</span><span class="t">${PT.fmt(t.sunrise)}</span><span class="sun" aria-hidden="true">☀</span></div>`;const isNext=!nx.tomorrow&&nx.k===k;return `<div class="pcol${isNext?' nx':''}"><span class="n">${PN[k]}</span><span class="t">${PT.fmt(t[k])}</span><button class="pck${pr[k]?' on':''}" data-pray="${k}" aria-pressed="${!!pr[k]}" aria-label="Prayed ${PN[k]}">${pr[k]?'✓':''}</button></div>`}).join('')+
+  `</div>`+nightRow(t)+`<p class="mute" style="margin:8px 0 0;font-size:13px">${FIVE.filter(k=>pr[k]).length}/5 prayed today · ${esc(PT.METHODS[S.pset.method].name)}</p>`+hBox('prayer',1)}
 function renderPset(){if(!$('pMeth'))return;pInit();
  $('pMeth').innerHTML=Object.entries(PT.METHODS).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');$('pMeth').value=S.pset.method;$('pAsr').value=String(S.pset.asr);
  $('pCity').innerHTML='<option value="">—</option>'+CITIES.map((c,i)=>`<option value="${i}">${esc(c[0])}</option>`).join('');
@@ -1138,7 +1161,7 @@ const AR_D={
 'I prayed my prayers':'صلّيت صلواتي','I said Bismillah before eating':'قلت بسم الله قبل الأكل','I said As-salamu ‘alaykum':'ألقيت السلام','I helped my parents':'ساعدت والديّ','I read or listened to Quran':'قرأت القرآن أو استمعت إليه','I was kind and said thank you':'كنت لطيفًا وقلت شكرًا',
 'Alhamdulillah!':'الحمد لله!','Well done':'أحسنت','Quran 17:24':'القرآن 17:24','Bukhari, Muslim · Abu Dawud, Tirmidhi':'البخاري، مسلم · أبو داود، الترمذي','Install app':'تثبيت التطبيق','Once installed, the app and all its audio work without internet.':'بعد التثبيت يعمل التطبيق وكل صوتياته دون إنترنت.','Ready offline: all audio is saved on this phone.':'جاهز دون إنترنت: كل الصوتيات محفوظة على هذا الهاتف.','Last 7 days and calendar':'آخر 7 أيام والتقويم','Tip: add this app to your home screen. See the Remind tab for how.':'نصيحة: أضف التطبيق إلى الشاشة الرئيسية. الطريقة في تبويب التذكير.','OK':'حسنًا',
 'Prayer times':'مواقيت الصلاة','Qibla':'القبلة','Next prayer':'الصلاة القادمة','Next prayer (tomorrow)':'الصلاة القادمة (غدًا)',
-'Fajr':'الفجر','Sunrise':'الشروق','Dhuhr':'الظهر','Asr':'العصر','Maghrib':'المغرب','Isha':'العشاء',
+'Fajr':'الفجر','Text size':'حجم الخط','Makes the duas, Kids corner and hadith text bigger. The Quran page has its own A− / A+.':'يكبّر نص الأذكار وركن الأطفال والأحاديث. ولصفحة القرآن أزرار A− / A+ خاصة بها.','Normal text':'خط عادي','Large text':'خط كبير','Larger text':'خط أكبر','Largest text':'أكبر خط','Sunrise':'الشروق','Dhuhr':'الظهر','Asr':'العصر','Maghrib':'المغرب','Isha':'العشاء',
 'Set location':'حدّد الموقع','Set your location once to see prayer times. It works offline afterwards.':'حدّد موقعك مرة واحدة لترى مواقيت الصلاة، وبعدها تعمل دون إنترنت.',
 'Prayer times settings':'إعدادات مواقيت الصلاة','Calculated on this phone, no internet needed. Compare once with your local mosque and adjust the minutes if needed.':'تُحسب على هذا الهاتف دون إنترنت. قارنها مرة مع مسجدك وعدّل الدقائق إن لزم.',
 'Use my location':'استخدم موقعي','Or choose a city':'أو اختر مدينة','Calculation method':'طريقة الحساب','Adjust minutes (+ later, − earlier)':'تعديل الدقائق (+ تأخير، − تقديم)',
@@ -1340,6 +1363,11 @@ const HAD={
   en:'“The deeds most beloved to Allah are those done regularly, even if they are small.” Learn a little every day!',ref:'Sahih al-Bukhari 6464',refAr:'صحيح البخاري 6464'}
 };
 function hBox(k,small){const x=HAD[k];if(!x)return '';return `<aside class="hbox${small?' sm':''}" data-notr><div class="hlab">${AR?'من السنة النبوية':'Hadith'}</div><div class="har">${esc(x.ar)}</div>${AR?'':`<div class="hen">${esc(x.en)}</div>`}<div class="href">${esc(AR?x.refAr:x.ref)}</div></aside>`}
+// ---------- text size ----------
+function applyTs(){const v=[1,1.15,1.3,1.5].includes(+S.ts)?+S.ts:1;document.documentElement.style.setProperty('--ts',v);
+ document.querySelectorAll('[data-ts]').forEach(b=>{const on=+b.dataset.ts===v;b.classList.toggle('pri',on);b.setAttribute('aria-pressed',String(on))})}
+document.querySelectorAll('[data-ts]').forEach(b=>b.addEventListener('click',()=>{S.ts=+b.dataset.ts;save();applyTs()}));
+applyTs();
 $('bannerX').addEventListener('click',()=>$('banner').classList.remove('on'));
 function banner(t){$('bannerTxt').textContent=t;$('banner').classList.add('on');buzz([80,80,80])}
 function tick(){if(rollDay())all();const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
