@@ -1,4 +1,4 @@
-const CACHE='daily-duas-v17';
+const CACHE='daily-duas-v18';
 const FILES=["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "audio/112.mp3", "audio/113.mp3", "audio/114.mp3", "audio/2-201.mp3", "audio/2-255.mp3", "audio/2-285.mp3", "audio/2-286.mp3", "audio/a33.mp3", "audio/antassalam.mp3", "audio/astaghfir1.mp3", "audio/bismillah.mp3", "audio/eat.mp3", "audio/evening-full.m4a", "audio/fatimah.mp3", "audio/h33.mp3", "audio/hasbi.mp3", "audio/home2.mp3", "audio/kalimat.mp3", "audio/kid-001.m4a", "audio/kid-103.m4a", "audio/kid-108.m4a", "audio/kid-110.m4a", "audio/kid-eat.m4a", "audio/kid-parents.m4a", "audio/kid-sal1.m4a", "audio/kid-sal2.m4a", "audio/kid-sal3.m4a", "audio/kid-toilet-in.m4a", "audio/morning-full.m4a", "audio/radhitu.mp3", "audio/s33.mp3", "audio/sayyid-istighfar.mp3", "audio/sleep.mp3", "audio/subhan100.mp3", "audio/tahlil.mp3", "audio/tahlil-salah.mp3", "audio/wake1.mp3"];
 const FONT_CSS='https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Manrope:wght@400;600;800&display=swap';
 const saveFonts=c=>fetch(FONT_CSS).then(r=>{if(!r.ok)throw 0;return c.put(FONT_CSS,r.clone()).then(()=>r.text())})
@@ -28,3 +28,5 @@ self.addEventListener('fetch',e=>{
     return fetch(r).then(res=>{if(res.ok&&(r.url.includes('fonts.g')||new URL(r.url).origin===location.origin)){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp))}return res}).catch(()=>caches.match('index.html'));
   }));
 });
+// Tapping a reminder notification opens the app (or brings it to the front).
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>{for(const c of cs){if('focus' in c)return c.focus()}return self.clients.openWindow('./')}))});

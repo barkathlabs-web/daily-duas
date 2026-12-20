@@ -367,6 +367,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .pextra span{border:1px solid var(--line);border-radius:12px;padding:6px 2px;display:flex;flex-direction:column;gap:1px}
 .pextra small{font-size:12.5px;color:var(--mute);font-weight:600;white-space:nowrap}.pextra b{font-variant-numeric:tabular-nums;font-size:15px;font-weight:600}
 .pinfo{margin-top:6px;font-size:13.5px;color:var(--mute)}.pinfo summary{cursor:pointer;color:var(--em);font-weight:600;min-height:32px;display:flex;align-items:center}.pinfo p{margin:4px 0}
+#howTo summary{list-style:none}#howTo summary::-webkit-details-marker{display:none}#howTo[open] #howO{transform:none}
+#howB h3{font-size:16.5px;margin:14px 0 4px;color:var(--em)}#howB p{margin:0;line-height:1.6;font-size:calc(15.5px*var(--ts,1))}
 .upn{display:block;font-size:13.5px;color:var(--mute);margin-top:3px;line-height:1.5}
 .hbox.sm{padding:10px 12px;margin:10px 0 0}.hbox.sm .har{font-size:18px}.hbox.sm .hen{font-size:14px}
 .kcele{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35)}
@@ -386,6 +388,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </section>
 <div class="kcele" id="kCele" role="dialog" aria-label="Well done"><div><div class="big">⭐</div><p id="kCeleTxt"></p><button class="btn pri" id="kCeleX">Alhamdulillah!</button></div></div>
 <section class="view" id="v-remind">
+  <details class="card" id="howTo" data-notr><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="font-size:20px;margin:0" id="howT">How to use this app</h2><span aria-hidden="true" style="color:var(--em);font-weight:800" id="howO">Open</span></summary><div id="howB"></div></details>
   <div class="card" id="langCard" data-notr>
     <h2 style="font-size:20px">Language · اللغة</h2>
     <div class="trow" style="justify-content:flex-start;gap:8px;margin-top:8px"><button class="btn" id="lgEn" lang="en">English</button><button class="btn" id="lgAr" lang="ar">العربية</button></div>
@@ -400,13 +403,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   </div>
   <div class="card">
     <h2 style="font-size:20px">Daily reminders</h2>
-    <p class="mute">While the app is open, a reminder shows at each time you set. To get reminders when it is closed, set the same times as alarms on your phone.</p>
+    <p class="mute">Alerts here show while the app is open. Phones stop web apps when they are closed, so for alerts when it is closed, use the phone calendar buttons below.</p>
+    <label style="display:flex;align-items:center;gap:12px;min-height:52px;margin-top:6px;padding:4px 0 10px;border-bottom:1px solid var(--line)"><input type="checkbox" id="pAlert" style="width:24px;height:24px;flex:none;accent-color:var(--em)"><span><b>Prayer times</b><br><span class="mute" style="font-size:14px">An alert at Fajr, Dhuhr, Asr, Maghrib and Isha</span></span></label>
     <div id="rems"></div>
     <div class="trow" style="justify-content:flex-start"><button class="btn" id="rAdd">Add a reminder</button><button class="btn" id="rNotif">Allow notifications</button></div>
     <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
-      <button class="btn pri" id="rCal">Add reminders to phone calendar</button>
-      <p class="mute" style="margin:8px 0 0">Creates repeating events in your phone's calendar, with an alert at each time above, plus Surah Al-Kahf every Friday at 9:00. The calendar reminds you even when this app is closed and there's no internet. Open the downloaded file and choose Add.</p>
+      <div class="field" style="margin-bottom:8px">Alerts when the app is closed</div>
+      <button class="btn pri" id="pCal">Add the next 30 days of prayer times to my calendar</button>
+      <p class="mute" id="pCalMsg" style="margin:8px 0 0">An alert at each prayer, even with no internet. Do this again every 30 days; the app reminds you when they are about to run out.</p>
+      <button class="btn pri" id="rCal" style="margin-top:12px">Add dhikr reminders to phone calendar</button>
+      <p class="mute" style="margin:8px 0 0">Repeating alerts at each dhikr time above, plus Surah Al-Kahf every Friday at 9:00. You only need to do this once.</p>
       <p class="mute" id="rCalMsg" style="margin:6px 0 0"></p>
+      <p class="mute" style="margin:8px 0 0">Open the downloaded file and choose Add. On Samsung, open it with Samsung Calendar. Other Android phones: import it at calendar.google.com (Settings → Import).</p>
     </div>
   </div>
   <div class="card">
@@ -448,11 +456,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <label class="field" style="margin-top:10px">Asr<select id="pAsr" style="font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><option value="1">Standard (Shafi‘i, Maliki, Hanbali)</option><option value="2">Hanafi</option></select></label>
     <div class="field" style="margin-top:12px">Adjust minutes (+ later, − earlier)</div>
     <div id="pAdj" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px"></div>
-    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
-      <button class="btn pri" id="pCal">Add the next 30 days of prayer times to my calendar</button>
-      <p class="mute" id="pCalMsg" style="margin:8px 0 0">Your phone's calendar then alerts you at each prayer, even when this app is closed and there's no internet. Do this again once a month.</p>
-    </div>
-    <label style="display:flex;align-items:center;gap:10px;margin-top:12px;min-height:44px"><input type="checkbox" id="pAlert" style="width:22px;height:22px;accent-color:var(--em)"> Alert at each prayer time while the app is open</label>
+    <p class="mute" style="margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)">Prayer alerts are now in Daily reminders, above.</p>
   </div>
   <div class="card" id="saveCheck">
     <h2 style="font-size:20px">Saving check</h2>
@@ -835,7 +839,7 @@ const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 function shareText(kind){
  const link=APP_URL||'';
  if(kind==='progress'){const h=H();return `My daily wird today: ${h.dh} dhikr, ${h.pg} Quran pages, ${streak()} day streak. ${S.juz.filter(Boolean).length}/30 juz in my khatmah.`+(link?`\nTrack yours: ${link}`:'')}
- return `Assalamu alaikum 🌙 A simple app for daily duas, adhkar, a tasbeeh counter and Quran tracking. Your progress stays on your phone.`+(link?`\n${link}`:'')
+ return (AR?`السلام عليكم 🌙 تطبيق بسيط للأدعية والأذكار اليومية بالصوت، ومواقيت الصلاة الرسمية في البحرين، وعدّاد للتسبيح، ومتابعة قراءة القرآن، وركن للأطفال. افتح الرابط مرة وأضفه إلى الشاشة الرئيسية، وبعدها يعمل كاملًا دون إنترنت. ويبقى تقدّمك على هاتفك.`:`Assalamu alaikum 🌙 A simple app for daily duas and adhkar with audio, official Bahrain prayer times, a tasbeeh counter, Quran tracking and a Kids corner. Open the link once and add it to your home screen, and after that it works fully offline, with no internet needed. Your progress stays on your phone.`)+(link?`\n${link}`:'')
 }
 
 document.addEventListener('click',e=>{
@@ -923,7 +927,7 @@ function buildPrayerIcs(days){const now=new Date().toISOString().replace(/[-:]/g
  L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n'}
 const L_=s=>AR?T(s):s;
 $('pCal').addEventListener('click',()=>{if(!S.loc){$('pCalMsg').textContent='Set your location first.';return}
- Promise.resolve().then(()=>download('prayer-times-30-days.ics',buildPrayerIcs(30),'text/calendar')).then(()=>{$('pCalMsg').textContent='Calendar file created. Open it and tap Add (on Android, open it with your calendar app).'}).catch(()=>{$('pCalMsg').textContent='The calendar file was not saved.'})});
+ Promise.resolve().then(()=>download('prayer-times-30-days.ics',buildPrayerIcs(30),'text/calendar')).then(()=>{{const e=new Date();e.setDate(e.getDate()+29);S.calEnd=ymd(e).replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3');save();renderUp()}$('pCalMsg').textContent='Calendar file created. Open it and tap Add (on Android, open it with your calendar app).'}).catch(()=>{$('pCalMsg').textContent='The calendar file was not saved.'})});
 $('rCal').addEventListener('click',()=>{Promise.resolve().then(()=>download('daily-duas-reminders.ics',buildIcs(),'text/calendar')).then(()=>{$('rCalMsg').textContent='Calendar file created. Open it and tap Add (on Android, open it with your calendar app).'}).catch(()=>{$('rCalMsg').textContent='The calendar file was not saved.'})});
 const b64e=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
@@ -942,6 +946,7 @@ $('bRestore').addEventListener('click',()=>{const b=$('bRestore');if(b.dataset.c
 const hParts=d=>{const x=new Date(d);x.setDate(x.getDate()+(S.hadj||0));try{const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(x);const g=t=>+(p.find(q=>q.type===t)||{}).value;return {d:g('day'),m:g('month'),y:parseInt((p.find(q=>q.type==='year')||{}).value)}}catch(e){return null}};
 const hMonth=d=>{const x=new Date(d);x.setDate(x.getDate()+(S.hadj||0));try{return new Intl.DateTimeFormat(AR?'ar-SA-u-ca-islamic-umalqura':'en-u-ca-islamic-umalqura',{month:'long'}).format(x)}catch(e){return ''}};
 let upCache='';
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='calRenew'){e.preventDefault();show('remind');setTimeout(()=>{const b=$('pCal');b.scrollIntoView({block:'center'});b.focus()},80)}});
 function renderUp(){const key=today()+'|'+(S.hadj||0);if(upCache===key)return;upCache=key;
  const t=new Date(),tm=new Date();tm.setDate(t.getDate()+1);const ht=hParts(t),hm=hParts(tm);const out=[];
  if(!ht||!hm){$('upCard').style.display='none';return}
@@ -956,7 +961,9 @@ function renderUp(){const key=today()+'|'+(S.hadj||0);if(upCache===key)return;up
  if(t.getDay()===5)out.push('Today is Friday · read Surah Al-Kahf');
  const monL=(tm.getDay()===1&&hm.m!==9)?`Tomorrow is ${wd} · Sunnah fast`:null;
  const monN=`<small class="upn" data-notr>${AR?'سُئِلَ صلى الله عليه وسلم عَنْ صَوْمِ الاِثْنَيْنِ فَقَالَ: «فِيهِ وُلِدْتُ وَفِيهِ أُنْزِلَ عَلَيَّ» — صحيح مسلم 1162':'Asked about fasting on Monday, the Prophet (peace be upon him) said: “That is the day I was born, and the day revelation came to me.” — Sahih Muslim 1162'}</small>`;
- $('up').innerHTML=out.map(s=>`<div class="up"><i></i><span>${esc(s)}${s===monL?monN:''}</span></div>`).join('');$('upCard').style.display='none'}
+ let calN='';if(S.calEnd){const end=new Date(S.calEnd+'T00:00:00'),t0=new Date();t0.setHours(0,0,0,0);const left=Math.round((end-t0)/864e5);
+  if(left<=3)calN=`<div class="up" data-notr><i></i><span>${left<0?(AR?'انتهت تنبيهات الصلاة في تقويم هاتفك.':'Your prayer alerts in the phone calendar have ended.'):left===0?(AR?'تنتهي تنبيهات الصلاة في تقويم هاتفك اليوم.':'Your prayer alerts in the phone calendar end today.'):(AR?`تنتهي تنبيهات الصلاة في تقويم هاتفك بعد ${left===1?'يوم واحد':left===2?'يومين':left+' أيام'}.`:`Your prayer alerts in the phone calendar end in ${left} day${left===1?'':'s'}.`)} <a href="#" id="calRenew" style="color:var(--em);font-weight:700">${AR?'أضف الأيام الثلاثين التالية':'Add the next 30 days'}</a></span></div>`}
+ $('up').innerHTML=calN+out.map(s=>`<div class="up"><i></i><span>${esc(s)}${s===monL?monN:''}</span></div>`).join('');$('upCard').style.display='none'}
 // ---- monthly calendar ----
 const HMS=AR?['محرم','صفر','ربيع ١','ربيع ٢','جمادى ١','جمادى ٢','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة']:['Muh.','Safar','Rab. I','Rab. II','Jum. I','Jum. II','Rajab','Sha‘b.','Ramad.','Shaw.','Dhu Q.','Dhu H.'];
 let calOff=0;
@@ -1128,7 +1135,7 @@ $('pCity').addEventListener('change',e=>{const c=CITIES[+e.target.value];if(e.ta
 $('pMeth').addEventListener('change',e=>{S.pset.method=e.target.value;save();renderPrayer();renderPset()});
 $('pAsr').addEventListener('change',e=>{S.pset.asr=+e.target.value;save();renderPrayer()});
 $('pAdj').addEventListener('change',e=>{const k=e.target.dataset.adj;if(!k)return;S.pset.adj=S.pset.adj||{};S.pset.adj[k]=Math.max(-60,Math.min(60,Math.round(+e.target.value)||0));e.target.value=S.pset.adj[k];save();renderPrayer()});
-$('pAlert').addEventListener('change',e=>{S.pset.alert=e.target.checked;save()});
+$('pAlert').addEventListener('change',e=>{S.pset.alert=e.target.checked;save();if(e.target.checked){try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(x){}}});
 $('pBody').addEventListener('click',e=>{if(e.target.closest('#pSetup')){show('remind');setTimeout(()=>$('pSet').scrollIntoView({block:'start'}),50);return}
  const b=e.target.closest('[data-pray]');if(!b)return;const k=b.dataset.pray,d=today();S.pr[d]=S.pr[d]||{};S.pr[d][k]=S.pr[d][k]?0:1;H().pp=FIVE.filter(x=>S.pr[d][x]).length;if(S.pr[d][k])buzz(25);save();renderPrayer();renderPlan()});
 let qHead=null;
@@ -1143,7 +1150,10 @@ async function startCompass(){try{if(typeof DeviceOrientationEvent!=='undefined'
 $('pQibla').addEventListener('click',()=>{qHead=null;renderQibla();$('qib').classList.add('on')});
 $('qStart').addEventListener('click',startCompass);
 $('qX').addEventListener('click',()=>{$('qib').classList.remove('on');removeEventListener('deviceorientationabsolute',onOri);removeEventListener('deviceorientation',onOri);qHead=null});
-function prayAlert(n,hm){if(!S.pset||!S.pset.alert||!S.loc)return;const t=dayTimes(n);if(!t)return;FIVE.forEach(k=>{const key='p'+k+'@'+today();if(PT.fmt(t[k])===hm&&!S.fired[key]){S.fired[key]=1;save();banner('It is time for '+PN[k]);try{if(Notification.permission==='granted')new Notification(L(PN[k]),{body:L('It is time for '+PN[k])})}catch(e){}}})}
+function notify(title,body){try{if(!('Notification' in window)||Notification.permission!=='granted')return;
+ const plain=()=>{try{new Notification(title,{body,icon:'icons/icon-192.png'})}catch(e){}};
+ if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:title,renotify:true,vibrate:[200,100,200]})).catch(plain);else plain()}catch(e){}}
+function prayAlert(n,hm){if(!S.pset||!S.pset.alert||!S.loc)return;const t=dayTimes(n);if(!t)return;FIVE.forEach(k=>{const key='p'+k+'@'+today();if(PT.fmt(t[k])===hm&&!S.fired[key]){S.fired[key]=1;save();banner('It is time for '+PN[k]);notify(L(PN[k]),L('It is time for '+PN[k]))}})}
 // ---------- Arabic interface ----------
 const AR_D={
 'Today':'اليوم','Adhkar':'الأذكار','Tasbeeh':'التسبيح','Quran':'القرآن','Remind':'التذكير','Share':'مشاركة',
@@ -1161,7 +1171,7 @@ const AR_D={
 'I prayed my prayers':'صلّيت صلواتي','I said Bismillah before eating':'قلت بسم الله قبل الأكل','I said As-salamu ‘alaykum':'ألقيت السلام','I helped my parents':'ساعدت والديّ','I read or listened to Quran':'قرأت القرآن أو استمعت إليه','I was kind and said thank you':'كنت لطيفًا وقلت شكرًا',
 'Alhamdulillah!':'الحمد لله!','Well done':'أحسنت','Quran 17:24':'القرآن 17:24','Bukhari, Muslim · Abu Dawud, Tirmidhi':'البخاري، مسلم · أبو داود، الترمذي','Install app':'تثبيت التطبيق','Once installed, the app and all its audio work without internet.':'بعد التثبيت يعمل التطبيق وكل صوتياته دون إنترنت.','Ready offline: all audio is saved on this phone.':'جاهز دون إنترنت: كل الصوتيات محفوظة على هذا الهاتف.','Last 7 days and calendar':'آخر 7 أيام والتقويم','Tip: add this app to your home screen. See the Remind tab for how.':'نصيحة: أضف التطبيق إلى الشاشة الرئيسية. الطريقة في تبويب التذكير.','OK':'حسنًا',
 'Prayer times':'مواقيت الصلاة','Qibla':'القبلة','Next prayer':'الصلاة القادمة','Next prayer (tomorrow)':'الصلاة القادمة (غدًا)',
-'Fajr':'الفجر','Text size':'حجم الخط','Makes the duas, Kids corner and hadith text bigger. The Quran page has its own A− / A+.':'يكبّر نص الأذكار وركن الأطفال والأحاديث. ولصفحة القرآن أزرار A− / A+ خاصة بها.','Normal text':'خط عادي','Large text':'خط كبير','Larger text':'خط أكبر','Largest text':'أكبر خط','Sunrise':'الشروق','Dhuhr':'الظهر','Asr':'العصر','Maghrib':'المغرب','Isha':'العشاء',
+'Fajr':'الفجر','Text size':'حجم الخط','An alert at Fajr, Dhuhr, Asr, Maghrib and Isha':'تنبيه عند الفجر والظهر والعصر والمغرب والعشاء','Alerts here show while the app is open. Phones stop web apps when they are closed, so for alerts when it is closed, use the phone calendar buttons below.':'تظهر هذه التنبيهات والتطبيق مفتوح. يوقف الهاتف تطبيقات الويب عند إغلاقها، فللتنبيه وهو مغلق استخدم أزرار تقويم الهاتف بالأسفل.','Alerts when the app is closed':'تنبيهات والتطبيق مغلق','An alert at each prayer, even with no internet. Do this again every 30 days; the app reminds you when they are about to run out.':'تنبيه عند كل صلاة حتى دون إنترنت. كرّر ذلك كل ٣٠ يومًا، وسيذكّرك التطبيق قبل انتهائها.','Add dhikr reminders to phone calendar':'أضف تذكيرات الذكر إلى تقويم الهاتف','Repeating alerts at each dhikr time above, plus Surah Al-Kahf every Friday at 9:00. You only need to do this once.':'تنبيهات متكررة في كل وقت ذكر أعلاه، مع سورة الكهف كل جمعة الساعة ٩:٠٠. يكفي فعل ذلك مرة واحدة.','Open the downloaded file and choose Add. On Samsung, open it with Samsung Calendar. Other Android phones: import it at calendar.google.com (Settings → Import).':'افتح الملف الذي تم تنزيله واختر إضافة. في سامسونج افتحه بتقويم سامسونج. وفي هواتف أندرويد الأخرى: استورده من calendar.google.com (الإعدادات ← استيراد).','Prayer alerts are now in Daily reminders, above.':'تنبيهات الصلاة الآن في التذكيرات اليومية بالأعلى.','Makes the duas, Kids corner and hadith text bigger. The Quran page has its own A− / A+.':'يكبّر نص الأذكار وركن الأطفال والأحاديث. ولصفحة القرآن أزرار A− / A+ خاصة بها.','Normal text':'خط عادي','Large text':'خط كبير','Larger text':'خط أكبر','Largest text':'أكبر خط','Sunrise':'الشروق','Dhuhr':'الظهر','Asr':'العصر','Maghrib':'المغرب','Isha':'العشاء',
 'Set location':'حدّد الموقع','Set your location once to see prayer times. It works offline afterwards.':'حدّد موقعك مرة واحدة لترى مواقيت الصلاة، وبعدها تعمل دون إنترنت.',
 'Prayer times settings':'إعدادات مواقيت الصلاة','Calculated on this phone, no internet needed. Compare once with your local mosque and adjust the minutes if needed.':'تُحسب على هذا الهاتف دون إنترنت. قارنها مرة مع مسجدك وعدّل الدقائق إن لزم.',
 'Use my location':'استخدم موقعي','Or choose a city':'أو اختر مدينة','Calculation method':'طريقة الحساب','Adjust minutes (+ later, − earlier)':'تعديل الدقائق (+ تأخير، − تقديم)',
@@ -1363,6 +1373,8 @@ const HAD={
   en:'“The deeds most beloved to Allah are those done regularly, even if they are small.” Learn a little every day!',ref:'Sahih al-Bukhari 6464',refAr:'صحيح البخاري 6464'}
 };
 function hBox(k,small){const x=HAD[k];if(!x)return '';return `<aside class="hbox${small?' sm':''}" data-notr><div class="hlab">${AR?'من السنة النبوية':'Hadith'}</div><div class="har">${esc(x.ar)}</div>${AR?'':`<div class="hen">${esc(x.en)}</div>`}<div class="href">${esc(AR?x.refAr:x.ref)}</div></aside>`}
+// ---------- how to use ----------
+(()=>{const H=AR?[["١. التثبيت", "افتح الرابط في كروم (أندرويد) أو سفاري (آيفون)، ثم اختر <b>إضافة إلى الشاشة الرئيسية</b> أو <b>تثبيت</b>. بعد أول فتح يعمل كل شيء دون إنترنت، ومعه الصوت."], ["٢. مواقيت الصلاة", "في <b>إعدادات مواقيت الصلاة</b> بالأسفل، اضغط <b>استخدم موقعي</b> مرة واحدة. في البحرين يتبع التطبيق التقويم الرسمي. في صفحة اليوم ضع علامة على كل صلاة بعد أدائها. ويظهر أيضًا الشروق والضحى ومنتصف الليل والثلث الأخير."], ["٣. التنبيهات", "تنبيهات التطبيق تظهر فقط وهو مفتوح، لأن الهاتف يوقف تطبيقات الويب عند إغلاقها. وللتنبيه وهو مغلق استخدم أزرار التقويم في <b>التذكيرات اليومية</b>: تذكيرات الذكر مرة واحدة، ومواقيت الصلاة كل ٣٠ يومًا. ويذكّرك التطبيق في صفحة اليوم قبل انتهاء تنبيهات الصلاة."], ["٤. الأذكار", "اختر قسمًا: الصباح، المساء، بعد الصلاة، اليومية أو قبل النوم. اضغط <b>تشغيل</b> للاستماع، و<b>+١</b> للعد، أو <b>تشغيل وعدّ</b> للاثنين. اضغط ☆ لحفظ الدعاء في المفضلة، وابحث بالعربية أو الإنجليزية."], ["٥. التسبيح والقرآن والأطفال", "<b>التسبيح</b> عدّاد بهدف تحدده. <b>القرآن</b> للقراءة وعدّ الصفحات ومتابعة ختمتك جزءًا جزءًا. <b>الأطفال</b> فيه أدعية وسور قصيرة بالصوت، وعدّاد للصلاة على النبي، وأعمال صالحة تكسب نجومًا."], ["٦. الإعدادات", "هنا في التذكير: اللغة، الوضع الفاتح أو الداكن، حجم الخط، وتقديم التاريخ الهجري أو تأخيره يومًا. وقبل تغيير هاتفك استخدم <b>النسخ الاحتياطي والاستعادة</b> لحفظ تقدمك."]]:[["1. Install it", "Open the link in Chrome (Android) or Safari (iPhone), then choose <b>Add to Home screen</b> or <b>Install</b>. After the first open, everything works without internet, including the audio."], ["2. Prayer times", "In <b>Prayer times settings</b> below, tap <b>Use my location</b> once. In Bahrain the app follows the official calendar. On Today, tick each prayer after you pray. Sunrise, Duha, midnight and the last third of the night are shown too."], ["3. Alerts", "Alerts inside the app show only while it is open, because phones stop web apps when they are closed. For alerts when it is closed, use the calendar buttons in <b>Daily reminders</b>: dhikr reminders once, and prayer times every 30 days. The app reminds you on Today when the prayer alerts are about to run out."], ["4. Adhkar", "Choose a section: Morning, Evening, After salah, Daily or Before sleep. Tap <b>Play</b> to listen, <b>Tap +1</b> to count, or <b>Play &amp; count</b> for both. Tap ☆ to keep a dua in Favourites, and search in English or Arabic."], ["5. Tasbeeh, Quran and Kids", "<b>Tasbeeh</b> is a counter with a target. <b>Quran</b> lets you read, count the pages you read, and track your khatmah juz by juz. <b>Kids</b> has duas and short surahs with audio, a Salawat counter and good deeds that earn stars."], ["6. Settings", "Here in Reminders: language, light or dark, text size, and moving the Hijri date by a day. Before you change phones, use <b>Backup and restore</b> to keep your progress."]];$('howB').innerHTML=H.map(x=>`<h3>${x[0]}</h3><p>${x[1]}</p>`).join('');$('howT').textContent=AR?'طريقة استخدام التطبيق':'How to use this app';const o=$('howO'),d=$('howTo'),f=()=>o.textContent=d.open?(AR?'إغلاق':'Close'):(AR?'فتح':'Open');d.addEventListener('toggle',f);f()})();
 // ---------- text size ----------
 function applyTs(){const v=[1,1.15,1.3,1.5].includes(+S.ts)?+S.ts:1;document.documentElement.style.setProperty('--ts',v);
  document.querySelectorAll('[data-ts]').forEach(b=>{const on=+b.dataset.ts===v;b.classList.toggle('pri',on);b.setAttribute('aria-pressed',String(on))})}
@@ -1371,7 +1383,7 @@ applyTs();
 $('bannerX').addEventListener('click',()=>$('banner').classList.remove('on'));
 function banner(t){$('bannerTxt').textContent=t;$('banner').classList.add('on');buzz([80,80,80])}
 function tick(){if(rollDay())all();const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
- S.rems.forEach((r,i)=>{const k=i+'@'+r.t;if(r.on&&r.t===hm&&!S.fired[k]){S.fired[k]=1;save();banner('Reminder: '+r.l);try{if(Notification.permission==='granted')new Notification(r.l,{body:'Time for your '+r.l.toLowerCase()})}catch(e){}}});
+ S.rems.forEach((r,i)=>{const k=i+'@'+r.t;if(r.on&&r.t===hm&&!S.fired[k]){S.fired[k]=1;save();banner('Reminder: '+r.l);notify(r.l,L('Time for your '+r.l.toLowerCase()))}});
  try{prayAlert(n,hm);renderPrayer()}catch(e){}
  head()}
 document.querySelectorAll('audio[data-long]').forEach(a=>{const k='pos'+a.dataset.long;S[k]=S[k]||0;
